@@ -36,10 +36,16 @@ test("fetchBounded returns text, forbids redirects and sets a timeout signal", a
 
 test("fetchBounded rejects oversized bodies, HTTP errors and redirects", async () => {
   await assert.rejects(
-    fetchBounded("https://example.test/x", { fetchImpl: async () => streamOf(Buffer.alloc(6), Buffer.alloc(6)), maxBytes: 10 }),
+    fetchBounded("https://example.test/x", {
+      fetchImpl: async () => streamOf(Buffer.alloc(6), Buffer.alloc(6)),
+      maxBytes: 10,
+    }),
     /exceeds/,
   );
-  await assert.rejects(fetchBounded("https://example.test/x", { fetchImpl: async () => ({ ok: false, status: 404 }) }), /404/);
+  await assert.rejects(
+    fetchBounded("https://example.test/x", { fetchImpl: async () => ({ ok: false, status: 404 }) }),
+    /404/,
+  );
   await assert.rejects(
     fetchBounded("https://example.test/x", {
       fetchImpl: async () => {
@@ -85,15 +91,24 @@ const fixture = () => ({
   "gallery/loaders/originals.mjs": "  key: 'ring',\n  name: 'Ring',\n  nameZh: '環',\n  group: 'spinners'",
   "gallery/loaders/motifs.mjs": "  key: 'dots',\n  name: 'Dots',\n  nameZh: '點',\n  group: 'motifs'",
   "gallery/fluent-ui/catalog.mjs": [
-    "const controls = [", "  ['button', 'Button', 'Control'],", "];",
-    "const forms = [", "  ['drawer', 'Drawer', 'Overlay'],", "];",
-    "const navigation = [", "  ['tabs', 'Tabs', 'Navigation'],", "];",
-    "const feedback = [", "  ['toast', 'Toast', 'Feedback'],", "];",
+    "const controls = [",
+    "  ['button', 'Button', 'Control'],",
+    "];",
+    "const forms = [",
+    "  ['drawer', 'Drawer', 'Overlay'],",
+    "];",
+    "const navigation = [",
+    "  ['tabs', 'Tabs', 'Navigation'],",
+    "];",
+    "const feedback = [",
+    "  ['toast', 'Toast', 'Feedback'],",
+    "];",
   ].join("\n"),
   "gallery/astryx/showcases.mjs": '  ["card", "Card", "layout/card.tsx", 1],\nnot a row',
   "gallery/astryx/variants.mjs": '  ["variant-card", "Card variant", "layout/card-variant.tsx", 1],',
   "gallery/astryx/experimental/stories.mjs": "  ['chart-a', 'Chart A', 'charts/line', 'Default', 'chart'],",
-  "gallery/astryx/catalog.mjs": "const adapted = [\n  ['slider', 'Slider', 'x', 'Input', 'forms', 'default', 'SliderDemo'],\n].map(x => x);",
+  "gallery/astryx/catalog.mjs":
+    "const adapted = [\n  ['slider', 'Slider', 'x', 'Input', 'forms', 'default', 'SliderDemo'],\n].map(x => x);",
 });
 
 test("buildIndex maps every source group and rejects malformed rows", () => {

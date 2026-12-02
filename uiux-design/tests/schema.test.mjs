@@ -35,7 +35,10 @@ test("registries produced by core.mjs satisfy the registry schema", { skip }, ()
   const check = validator()("schemas/registry.schema.json");
   const evidence = [{ path: "evidence/a.png", description: "fixture" }];
   const gates = Object.fromEntries(
-    ["functional", "visual", "accessibility", "regression"].map((key) => [key, { status: "pass", reason: "fixture", evidence: [evidence[0].path] }]),
+    ["functional", "visual", "accessibility", "regression"].map((key) => [
+      key,
+      { status: "pass", reason: "fixture", evidence: [evidence[0].path] },
+    ]),
   );
   const entity = {
     id: "sidebar",
@@ -50,10 +53,19 @@ test("registries produced by core.mjs satisfy the registry schema", { skip }, ()
   check(emptyRegistry());
   const added = addEntity(emptyRegistry(), 0, entity);
   check(added);
-  const verified = patchCheck(added, 1, "sidebar", "appearance", { status: "verified", decision: "keep", evidence, gates });
+  const verified = patchCheck(added, 1, "sidebar", "appearance", {
+    status: "verified",
+    decision: "keep",
+    evidence,
+    gates,
+  });
   check(verified);
   check(invalidate(verified, 2, ["src/sidebar.tsx"]));
-  const legacy = { schemaVersion: 1, revision: 4, items: [{ id: "a", component: "Sidebar", context: "home", interaction: "open", protection: "locked" }] };
+  const legacy = {
+    schemaVersion: 1,
+    revision: 4,
+    items: [{ id: "a", component: "Sidebar", context: "home", interaction: "open", protection: "locked" }],
+  };
   check(migrate(emptyRegistry(), 0, legacy));
 });
 
@@ -65,12 +77,19 @@ test("invalid documents are rejected by the schemas", { skip }, () => {
 
 test("legacy motion registry satisfies the bundled motion schemas", { skip }, async () => {
   const motion = await import("../modules/motion/scripts/core.mjs");
-  const readMotion = (file) => JSON.parse(fs.readFileSync(new URL("../modules/motion/schemas/" + file, import.meta.url), "utf8"));
+  const readMotion = (file) =>
+    JSON.parse(fs.readFileSync(new URL("../modules/motion/schemas/" + file, import.meta.url), "utf8"));
   const ajv = new Ajv({ strict: false, allErrors: true });
   ajv.addSchema(readMotion("interaction.schema.json"), "interaction.schema.json");
   const validate = ajv.compile(readMotion("registry.schema.json"));
   const registry = { schemaVersion: 1, revision: 0, items: [], unknownScope: ["Discovery not yet completed"] };
-  const item = { id: "drawer", component: "Drawer", interaction: "toggle", context: "home", sourceFiles: ["src/drawer.tsx"] };
+  const item = {
+    id: "drawer",
+    component: "Drawer",
+    interaction: "toggle",
+    context: "home",
+    sourceFiles: ["src/drawer.tsx"],
+  };
   const next = motion.addItem(registry, item);
   assert.ok(validate(registry), JSON.stringify(validate.errors));
   assert.ok(validate(next), JSON.stringify(validate.errors));

@@ -20,9 +20,18 @@ const deadPid = () => {
 test("lock is released after success and after failure", () => {
   const dir = tempDir();
   try {
-    assert.equal(withLock(dir, () => 42), 42);
+    assert.equal(
+      withLock(dir, () => 42),
+      42,
+    );
     assert.ok(!fs.existsSync(path.join(dir, ".write.lock")));
-    assert.throws(() => withLock(dir, () => { throw new Error("boom"); }), /boom/);
+    assert.throws(
+      () =>
+        withLock(dir, () => {
+          throw new Error("boom");
+        }),
+      /boom/,
+    );
     assert.ok(!fs.existsSync(path.join(dir, ".write.lock")));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -48,7 +57,10 @@ test("lock left by a dead process is reclaimed (JSON and legacy pid-only formats
     for (const content of [JSON.stringify({ pid: deadPid(), createdAt: Date.now() }), String(deadPid())]) {
       fs.writeFileSync(file, content);
       assert.equal(isStale(file), true);
-      assert.equal(withLock(dir, () => "ok"), "ok");
+      assert.equal(
+        withLock(dir, () => "ok"),
+        "ok",
+      );
       assert.ok(!fs.existsSync(file));
     }
   } finally {

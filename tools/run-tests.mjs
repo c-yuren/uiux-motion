@@ -23,5 +23,8 @@ if (!files.length) {
   console.error("No test files found");
   process.exit(1);
 }
-const result = spawnSync(process.execPath, ["--test", ...process.argv.slice(2), ...files], { stdio: "inherit", cwd: root });
+const result = spawnSync(process.execPath, ["--test", ...process.argv.slice(2), ...files], {
+  stdio: "inherit",
+  cwd: root,
+});
 process.exit(result.status ?? 1);
