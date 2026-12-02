@@ -1,4 +1,4 @@
-# Routing and progressive loading (V1.2.1)
+# Routing and progressive loading
 Read profiles/context-selection.md for classification; use scripts/context.mjs optionally to validate a structured context and output a deterministic read plan. Natural language inference is done by the host agent, not the CLI. Do not ask for every field. Ask only when ambiguity materially affects scope, permissions or deliverable.
 
 ## Independent dimensions

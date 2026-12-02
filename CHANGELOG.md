@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1 — Reliability and tooling
+- Reclaim write locks left by crashed processes (dead pid or older than 10 minutes) and explain live-lock conflicts; shared by the unified and legacy motion CLIs.
+- Normalize project-relative paths (`./`, backslashes, duplicate slashes) so `invalidate` no longer misses changed files; stored `sourceFiles`/`dependencies` are normalized too.
+- `scan` stops walking once the candidate limit is reached.
+- `uiux-motion/` is now thin wrappers around `uiux-design/modules/motion`; duplicated copies removed.
+- Add `package.json`, cross-platform test runner, schema validation tests, consistency check, Prettier formatting and GitHub Actions CI (Node 18/20/22).
+- More tests: CLI locks/revisions/symlinks/scan limit, bounded fetch, index builder, `--allow-network` gate.
+- Documentation consolidated: version-stacked headings removed, full Traditional Chinese README, accurate acceptance status.
+
 ## 1.3.0 — Design resource discovery
 - Optional UI Moments provider, pinned metadata index for 884 entries.
 - Offline search and source/license resolution; explicit bounded source retrieval; reviewed local-checkout index refresh.

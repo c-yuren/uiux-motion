@@ -1,4 +1,4 @@
-# Global installation and adaptive activation (1.2.1)
+# Global installation and adaptive activation
 Install the skill once per host discovery mechanism; use native metadata-based discovery first. Do not load the entire skill into always-on instructions. Global means the capability is available, not that every task invokes it. Host agent classifies relevance before reading optional modules. No background daemon, mandatory MCP or hook is installed. Optional activation CLI accepts structured inputs; it is not a natural-language classifier and cannot force hosts to invoke a skill.
 | Level | Use | Loading |
 |---|---|---|

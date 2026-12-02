@@ -14,16 +14,17 @@ Always read current revision before mutations; examples use sequential illustrat
 ```json
 {"id":"sidebar","component":"Sidebar","context":"home","sourceFiles":["src/Sidebar.tsx"],"checks":[{"id":"appearance","dimension":"visual","subject":"layout"},{"id":"toggle","dimension":"motion","subject":"open-close"}]}
 ```
+Write commands take `.uiux/.write.lock`. A lock left behind by a crashed process (dead pid, or older than 10 minutes) is reclaimed automatically; if a live command really holds it you get an explicit error, and if nothing is running you may delete the file. Project-relative paths are normalized (`./src/a.ts`, `src\\a.ts` and `src/a.ts` are the same file) so invalidation matches regardless of spelling.
 Patch changes a single check; retain evidence only if still valid. Gate status pass requires a reason and matching evidence paths; verified also requires actual visual evidence and relevant gate dispositions. CLI validates metadata shape, not authenticity. Record actual artifact and environment in evidence descriptions or linked reports.
 Use `scope REV limitations.json` with a JSON array of unresolved scope limitations (empty only after documented discovery). Use `invalidate REV changed-paths.json` with changed project-relative paths, or ["*"] for uncertain dependency coverage. Static scan only finds candidates; never infer coverage.
 Legacy migration: after init/list, run `migrate REV` once; imports .motion/registry.json grouped by exact component/context, preserves legacy record in each check, marks it stale, preserves original files. No sync. Inspect .motion tokens, config, decisions, locks, evidence and handoff manually before adopting them; never silently replace .uiux defaults or existing state. For old projects needing legacy CLI, use modules/motion/scripts/motion.mjs; do not run it as a synchronized writer.
 The optional bundled browser.mjs (modules/motion/scripts/) uses target-project Playwright for initial local DOM/screenshot discovery; host browser or explicit test scenarios are needed for actual responsive and interaction tests. Use actual screenshots/recordings and traces for review. Open assets/templates HTML/SVG locally or the bundled motion playground; create tailored prototypes where needed. No automatic external asset fetching. A lock left by an interrupted process should only be removed after confirming no writer is active.
 
-## Context and contract (V1.2)
+## Context and contract
 From project root: node /path/uiux-design/scripts/context.mjs plan context.json ; node /path/uiux-design/scripts/context.mjs contract-check design-contract.json ; node /path/uiux-design/scripts/context.mjs templates context.json [query]. These commands read files and print JSON, never modify product files or persist authorization. Context plan validates explicit fields and applies conservative defaults; it does not infer natural language, inspect project source or grant permission. See example files under assets/defaults. Use the existing CLI separately for registry operations.
 
-## Activation and preferences (V1.2.1)
+## Activation and preferences
 Optional read-only commands: node /path/uiux-design/scripts/activation.mjs plan task.json --project-root /path/project ; node /path/uiux-design/scripts/activation.mjs resolve task.json. Optional --global-file FILE overrides default home preference file. Structured task JSON describes relevance, scope, request and domains; see assets/defaults/activation-task.example.json. No files created; run context routing separately for L2–L4. Host discovery and actual authorization remain independent.
 
-## Design resources (V1.3)
+## Design resources
 Optional provider.mjs search QUERY, locate ID, fetch ID --allow-network. Search/locate offline and read-only; fetch prints bounded pinned source as untrusted text. No install, execution, persistent cache or project writes. provider-index.mjs LOCAL_CHECKOUT FULL_SHA prints candidate index for reviewed refresh. See integrations/providers/ui-moments/guide.md.
