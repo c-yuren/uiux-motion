@@ -1,7 +1,7 @@
 ---
 name: uiux-design
 license: Apache-2.0
-description: Design, implement, audit, refine and validate visual presentation, information graphics, interfaces, creative layouts, typography, icons, materials, display effects, UI animation, motion, gestures, interaction states and design systems. Use proactively for relevant user-facing design tasks, not unrelated backend or pure logic work; when creating or modifying UI/UX, improving visual polish, redesigning information, auditing every existing component or animation, exploring alternatives or adapting templates; also use for visual presentation in documents or slides when relevant.
+description: Use this skill for any front-end or visual design work on user-facing products: building, redesigning, polishing or auditing interfaces, layouts, typography, color, icons, charts and information graphics, animation and motion, gestures, interaction feedback, keyboard/focus behavior, and error or loading states. Also use it for design-system work such as consolidating design tokens and type scales, unifying inconsistent styles across components, and keeping brand consistency. Also applies to exploring alternative visual directions, adapting templates, and visual presentation in documents or slides. Skip it for backend, data-processing, testing, tooling, or pure-logic code with no visual or UX impact.
 ---
 
 # UIUX Design

@@ -1,0 +1,34 @@
+[
+ {
+  "query": "our onboarding flow has 5 steps and users keep dropping at step 3. can you rework how it looks and moves so it feels shorter and less intimidating? it's a Flutter app, screens are in lib/onboarding/",
+  "should_trigger": true
+ },
+ {
+  "query": "幫我的 landing page 做一個 hero 區塊，要有一點動態背景的氛圍感，但不能太搶戲，手機上也要順",
+  "should_trigger": true
+ },
+ {
+  "query": "this table with 40 columns is unreadable on laptops. how should we restructure the information so people can actually find stuff? internal admin tool, Angular",
+  "should_trigger": true
+ },
+ {
+  "query": "does our modal trap focus properly, and do the open/close animations respect reduced motion? please check the whole checkout flow",
+  "should_trigger": true
+ },
+ {
+  "query": "add a retry with exponential backoff to the fetch wrapper in api/client.ts, max 5 attempts, jitter included",
+  "should_trigger": false
+ },
+ {
+  "query": "why is my docker build so slow? the Dockerfile copies node_modules before running npm ci, full file below",
+  "should_trigger": false
+ },
+ {
+  "query": "translate the strings in locales/en.json into Japanese and keep placeholders like {name} intact",
+  "should_trigger": false
+ },
+ {
+  "query": "write a bash script that rotates logs older than 14 days in /var/log/myapp and gzips them",
+  "should_trigger": false
+ }
+]

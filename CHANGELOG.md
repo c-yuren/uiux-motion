@@ -8,6 +8,7 @@
 - Add `package.json`, cross-platform test runner, schema validation tests, consistency check, Prettier formatting and GitHub Actions CI (Node 18/20/22).
 - More tests: CLI locks/revisions/symlinks/scan limit, bounded fetch, index builder, `--allow-network` gate.
 - Repository formatted with Prettier; `.git-blame-ignore-revs` hides the reformat from `git blame` (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+- Skill description rewritten from a topic list into trigger conditions with an explicit skip rule; measured with the trigger evaluation sets in `evals/` (see its README for harness pitfalls).
 - Documentation consolidated: version-stacked headings removed, full Traditional Chinese README, accurate acceptance status.
 
 ## 1.3.0 — Design resource discovery
