@@ -1,0 +1,82 @@
+[
+  {
+    "query": "我們公司後台儀表板（React + Tailwind，在 src/pages/Dashboard.tsx）看起來很陽春，每張卡片都長一樣。想重新設計視覺，但資料邏輯不要動，先給我幾個不同方向看看",
+    "should_trigger": true
+  },
+  {
+    "query": "the sidebar collapse animation in our Next.js app feels janky — it snaps open instead of easing and there's no prefers-reduced-motion handling. can you go through every transition under components/ and tighten them up",
+    "should_trigger": true
+  },
+  {
+    "query": "we launch next week. can you audit the whole app in ~/work/acme-portal for missing loading/empty/error states and any buttons that give no hover or focus feedback? list everything before changing code",
+    "should_trigger": true
+  },
+  {
+    "query": "make me a slide for our Q3 review: revenue by region as a bar chart plus one big callout number. should look editorial, not like default PowerPoint",
+    "should_trigger": true
+  },
+  {
+    "query": "這個登入表單的錯誤提示很突兀，按鈕按下去也沒有任何回饋，鍵盤 tab 順序也怪怪的，幫我整體改善互動體驗",
+    "should_trigger": true
+  },
+  {
+    "query": "need a toggle switch with a springy feel for the settings screen in our SwiftUI app. dragging the knob has to be interruptible, not just tap",
+    "should_trigger": true
+  },
+  {
+    "query": "compare 3 different visual directions for our SaaS pricing page and show me clickable previews before you touch any code",
+    "should_trigger": true
+  },
+  {
+    "query": "add drag-to-reorder to the cards in our Vue kanban board. it needs to feel good on touch AND be usable with keyboard only",
+    "should_trigger": true
+  },
+  {
+    "query": "我想做一個給手機 app 用的 usage quota 雙環進度圖，要有質感，色盲使用者也要看得懂",
+    "should_trigger": true
+  },
+  {
+    "query": "design system cleanup: we have like 14 different greys and 6 border radii across the app. extract tokens and unify the type scale without changing our brand feel",
+    "should_trigger": true
+  },
+  {
+    "query": "fix the TypeScript error in src/components/Button.tsx: Property 'variant' does not exist on type 'IntrinsicAttributes & ButtonProps'",
+    "should_trigger": false
+  },
+  {
+    "query": "write jest tests for the useDebounce hook in hooks/useDebounce.ts, make sure the cancel-on-unmount case is covered",
+    "should_trigger": false
+  },
+  {
+    "query": "my Express POST /orders endpoint returns 500 when the items array is empty. stack trace: TypeError: Cannot read properties of undefined (reading 'reduce') at computeTotal (services/orders.js:42)",
+    "should_trigger": false
+  },
+  {
+    "query": "optimize this postgres query, it does a seq scan on orders (4M rows) even though there's an index on customer_id: SELECT * FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20",
+    "should_trigger": false
+  },
+  {
+    "query": "把這個 CSV 轉成 JSON，date 欄位要轉成 ISO 8601，順便去掉重複的列，檔案在 data/export_2026.csv",
+    "should_trigger": false
+  },
+  {
+    "query": "rename the CSS class .btn-primary to .button--primary everywhere in the repo and update all the references in the templates and tests",
+    "should_trigger": false
+  },
+  {
+    "query": "set up eslint + prettier + husky pre-commit hooks in this pnpm monorepo, we have 4 packages under packages/",
+    "should_trigger": false
+  },
+  {
+    "query": "can you review this PR for race conditions in the websocket reconnect logic? it's all in lib/socket.ts, no UI changes",
+    "should_trigger": false
+  },
+  {
+    "query": "write a pandas script that computes monthly churn from subscriptions.csv and prints a summary table to stdout",
+    "should_trigger": false
+  },
+  {
+    "query": "explain the difference between useMemo and useCallback in React and when each one actually helps performance",
+    "should_trigger": false
+  }
+]
