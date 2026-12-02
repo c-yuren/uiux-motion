@@ -1,3 +1,4 @@
+import {normalizePath} from "../../../scripts/core.mjs";
 export function normalize(item) {
   if(!item || typeof item!=="object" || !/^[A-Za-z0-9._:-]+$/.test(item.id||"")) throw Error("Invalid interaction id");
   for(const k of ["component","interaction","context"]) if(typeof item[k]!=="string"||!item[k].trim()) throw Error("Missing "+k);
@@ -18,7 +19,7 @@ export function normalize(item) {
       if(g.status==="pass"&&(!Array.isArray(g.evidence)||!g.evidence.length||g.evidence.some(path=>!evidence.some(e=>e.path===path)))) throw Error("Gate evidence missing: "+key);
     }
   }
-  return {...item,sourceFiles:paths,dependencies,status,decision,protection,gates,evidence};
+  return {...item,sourceFiles:paths.map(normalizePath),dependencies:dependencies.map(normalizePath),status,decision,protection,gates,evidence};
 }
 
 export function addItem(registry,item) {
@@ -38,6 +39,7 @@ export function patchItem(registry,id,expected,patch) {
 
 export function invalidate(registry,paths) {
   if(!Array.isArray(paths)||paths.some(x=>typeof x!=="string"||!x)) throw Error("Expected array of changed paths");
+  paths=paths.map(x=>x==="*"?x:normalizePath(x));
   const global=paths.some(x=>x==="*"||/motion-tokens|design-system|package\.json|lock\.json|lock\.yaml|lock\.yml|yarn\.lock|routes?\//i.test(x));
   return {...registry,revision:registry.revision+1,items:registry.items.map(i=>global||!i.sourceFiles.length||paths.some(x=>[...i.sourceFiles,...i.dependencies].some(y=>x===y||x.startsWith(y+"/")||y.startsWith(x+"/")))?{...i,status:"stale",previousEvidence:i.evidence,evidence:[],gates:{}}:i)};
 }

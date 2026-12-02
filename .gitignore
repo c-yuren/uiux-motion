@@ -1,0 +1,4 @@
+node_modules/
+.uiux/
+.motion/
+*.tmp
