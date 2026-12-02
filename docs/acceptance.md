@@ -10,5 +10,5 @@ Q1–Q20 requirements are reflected in the entry point, workflows, design/patter
 | Q17–18 | Parameter preview, export, input/device variants | Real preview and cross-device checks |
 | Q19–20 | Preserve dirty files, rollback only owned changes, regression, honest delivery | Test project and recorded results |
 ## Runtime status
-Initial repository includes CLI, browser discovery adapter, isolated playground, schemas and tests. Run node --test uiux-motion/tests/*.test.mjs. Agent-specific end-to-end tests, visual checks, browser adapter and native-platform tests must be run in suitable environments before claiming full acceptance. No blanket Premium certification.
+Initial repository includes CLI, browser discovery adapter, isolated playground, schemas and tests. Run node --test uiux-design/modules/motion/tests/*.test.mjs. Agent-specific end-to-end tests, visual checks, browser adapter and native-platform tests must be run in suitable environments before claiming full acceptance. No blanket Premium certification.
 
