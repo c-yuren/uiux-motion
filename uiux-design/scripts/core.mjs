@@ -44,6 +44,13 @@ export function addEntity(r,expected,entity){
   return {...r,revision:r.revision+1,entities:[...r.entities,e]};
 }
 
+function requireAllowedDecision(protection, decision, previousDecision = null) {
+  if (["locked", "protected"].includes(protection) &&
+      decision !== previousDecision && decision !== null && decision !== "keep") {
+    throw Error("Protected entity: record review, do not change decision");
+  }
+}
+
 export function patchCheck(r,expected,entityId,checkId,patch){
   requireRevision(r,expected);
   const e=r.entities.find(x=>x.id===entityId);
@@ -52,7 +59,7 @@ export function patchCheck(r,expected,entityId,checkId,patch){
   if(!old)throw Error("Unknown check");
   if(!patch||typeof patch!=="object"||Array.isArray(patch)||(patch.id!==undefined&&patch.id!==checkId)||(patch.dimension!==undefined&&patch.dimension!==old.dimension))throw Error("Invalid patch or immutable identity");
   const c=normalizeCheck({...old,...patch,id:checkId,dimension:old.dimension});
-  if(["locked","protected"].includes(e.protection)&&c.decision!==old.decision&&c.decision!==null&&c.decision!=="keep")throw Error("Protected entity: record review, do not change decision");
+  requireAllowedDecision(e.protection, c.decision, old.decision);
   return {...r,revision:r.revision+1,entities:r.entities.map(x=>x.id===entityId?{...e,checks:e.checks.map(y=>y.id===checkId?c:y)}:x)};
 }
 
@@ -61,6 +68,7 @@ export function appendCheck(r,expected,entityId,check){
   const e=r.entities.find(x=>x.id===entityId);
   if(!e)throw Error("Unknown entity");
   const next=normalizeEntity({...e,checks:[...e.checks,check]});
+  requireAllowedDecision(e.protection, next.checks.at(-1).decision);
   return {...r,revision:r.revision+1,entities:r.entities.map(x=>x.id===entityId?next:x)};
 }
 
@@ -70,11 +78,20 @@ export function setScope(r,expected,unknownScope){
   return {...r,revision:r.revision+1,unknownScope:[...new Set(unknownScope)]};
 }
 
+function markStale(check) {
+  const hasCurrentRecord = check.evidence.length > 0 || Object.keys(check.gates).length > 0;
+  const previous = hasCurrentRecord ? {
+    previousEvidence: check.evidence,
+    previousGates: check.gates,
+  } : {};
+  return {...check, ...previous, status: "stale", evidence: [], gates: {}};
+}
+
 export function invalidate(r,expected,changed){
   requireRevision(r,expected);
   if(!Array.isArray(changed)||changed.some(x=>!nonempty(x)))throw Error("Expected changed paths");
   const global=changed.some(x=>x==="*"||/design-system|motion-tokens|visual-tokens|package\.json|lock\.json|lock\.ya?ml|yarn\.lock|routes?\//i.test(x));
-  return {...r,revision:r.revision+1,entities:r.entities.map(e=>global||!e.sourceFiles.length||changed.some(x=>[...e.sourceFiles,...e.dependencies].some(y=>x===y||x.startsWith(y+"/")||y.startsWith(x+"/")))?{...e,checks:e.checks.map(c=>({...c,status:"stale",previousEvidence:c.evidence,previousGates:c.gates,evidence:[],gates:{}}))}:e)};
+  return {...r,revision:r.revision+1,entities:r.entities.map(e=>global||!e.sourceFiles.length||changed.some(x=>[...e.sourceFiles,...e.dependencies].some(y=>x===y||x.startsWith(y+"/")||y.startsWith(x+"/")))?{...e,checks:e.checks.map(markStale)}:e)};
 }
 
 export function migrate(r,expected,old){
