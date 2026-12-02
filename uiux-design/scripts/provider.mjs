@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import {searchResources,resourceLocation} from "./provider-core.mjs";
+import {searchResources,resourceLocation,fetchBounded} from "./provider-core.mjs";
 const dir=new URL("../integrations/providers/ui-moments/",import.meta.url);
 const read=async f=>JSON.parse(await fs.readFile(new URL(f,dir),"utf8"));
 try{
@@ -15,11 +15,7 @@ try{
   if(cmd==="locate")console.log(JSON.stringify(location,null,2));
   else {
    if(args.length!==1||args[0]!=="--allow-network")throw Error("Explicit --allow-network required");
-   const response=await fetch(location.raw,{redirect:"error",signal:AbortSignal.timeout(15000)});
-   if(!response.ok)throw Error("Source unavailable: "+response.status);
-   const reader=response.body.getReader();let size=0;const chunks=[];
-   while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1024*1024){await reader.cancel();throw Error("Source exceeds 1 MiB limit")}chunks.push(Buffer.from(value))}
-   console.log(JSON.stringify({...location,content:Buffer.concat(chunks).toString("utf8")},null,2));
+   console.log(JSON.stringify({...location,content:await fetchBounded(location.raw)},null,2));
   }
  }else throw Error("Usage: provider.mjs search QUERY [--group GROUP] [--limit N] [--framework native|web|react] | locate ID | fetch ID --allow-network");
 }catch(e){console.error(e.message);process.exitCode=1}

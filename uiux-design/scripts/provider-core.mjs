@@ -27,3 +27,12 @@ export function resourceLocation(provider,group,row){
  const licensePaths=group==="fluent"?["LICENSE","CREDITS.md","gallery/fluent-ui/vendor/LICENSE","gallery/fluent-ui/vendor/UPSTREAM-LICENSE"]:group==="astryx"?["LICENSE","CREDITS.md",row.experimental?"gallery/astryx/experimental/vendor/astryx/LICENSE":"gallery/astryx/vendor/astryx/LICENSE"]:["LICENSE","CREDITS.md"];
  return {id:row.id,group,source:root+row.path,raw,entry:row.entry??row.id,licenses:licensePaths.map(p=>licenseRoot+p),reviewRequired:true,note:"Source may be a shared page, entry point or upstream template. Verify exact dependencies, notices, permissions and source before use. Never execute fetched code automatically."};
 }
+
+// Bounded, redirect-free text download. fetchImpl is injectable so tests need no network.
+export async function fetchBounded(url,{fetchImpl=fetch,maxBytes=1024*1024,timeoutMs=15000}={}){
+ const response=await fetchImpl(url,{redirect:"error",signal:AbortSignal.timeout(timeoutMs)});
+ if(!response.ok)throw Error("Source unavailable: "+response.status);
+ const reader=response.body.getReader();let size=0;const chunks=[];
+ while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>maxBytes){await reader.cancel();throw Error("Source exceeds "+maxBytes/1024/1024+" MiB limit")}chunks.push(Buffer.from(value))}
+ return Buffer.concat(chunks).toString("utf8");
+}
