@@ -2,7 +2,10 @@ export function nonempty(x){return typeof x==="string"&&!!x.trim()}
 
 export function validId(x){return typeof x==="string"&&/^[A-Za-z0-9._:%-]+$/.test(x)&&x.length<=512}
 
-export function paths(x){if(!Array.isArray(x)||x.some(v=>!nonempty(v)||v.startsWith("/")||v.includes("\\")||v.includes(":")||v.split("/").includes("..")))throw Error("Invalid project-relative paths");return [...new Set(x)]}
+// Canonical project-relative form: forward slashes, no "./" prefix, no duplicate or trailing slashes.
+export function normalizePath(x){return x.replace(/\\/g,"/").replace(/\/{2,}/g,"/").replace(/^(\.\/)+/,"").replace(/(.)\/+$/,"$1")}
+
+export function paths(x){if(!Array.isArray(x)||x.some(v=>!nonempty(v)||v.startsWith("/")||v.includes("\\")||v.includes(":")||v.split("/").includes("..")))throw Error("Invalid project-relative paths");return [...new Set(x.map(normalizePath))]}
 
 export function normalizeCheck(c) {
   if(!c||typeof c!=="object"||!validId(c.id)||!["visual","information","motion","interaction"].includes(c.dimension)||!nonempty(c.subject))throw Error("Invalid check");
@@ -73,6 +76,7 @@ export function setScope(r,expected,unknownScope){
 export function invalidate(r,expected,changed){
   requireRevision(r,expected);
   if(!Array.isArray(changed)||changed.some(x=>!nonempty(x)))throw Error("Expected changed paths");
+  changed=changed.map(x=>x==="*"?x:normalizePath(x));
   const global=changed.some(x=>x==="*"||/design-system|motion-tokens|visual-tokens|package\.json|lock\.json|lock\.ya?ml|yarn\.lock|routes?\//i.test(x));
   return {...r,revision:r.revision+1,entities:r.entities.map(e=>global||!e.sourceFiles.length||changed.some(x=>[...e.sourceFiles,...e.dependencies].some(y=>x===y||x.startsWith(y+"/")||y.startsWith(x+"/")))?{...e,checks:e.checks.map(c=>({...c,status:"stale",previousEvidence:c.evidence,previousGates:c.gates,evidence:[],gates:{}}))}:e)};
 }

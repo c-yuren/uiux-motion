@@ -1,16 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {withLock} from "../../../scripts/lock.mjs";
 import {addItem,patchItem,invalidate,summarize} from "./core.mjs";
 const root=process.cwd(), dir=path.join(root,".motion"), registryPath=path.join(dir,"registry.json");
 const read=f=>JSON.parse(fs.readFileSync(f,"utf8"));
 const write=(f,value)=>{const tmp=f+"."+process.pid+".tmp";try{fs.writeFileSync(tmp,JSON.stringify(value,null,2)+"\n",{flag:"wx"});fs.renameSync(tmp,f)}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}};
 const print=x=>console.log(JSON.stringify(x,null,2));
-function locked(fn){
-  fs.mkdirSync(dir,{recursive:true});const lock=path.join(dir,".write.lock");
-  const fd=fs.openSync(lock,"wx");
-  try{fs.writeFileSync(fd,String(process.pid));return fn()}finally{fs.closeSync(fd);fs.unlinkSync(lock)}
-}
+const locked=fn=>withLock(dir,fn);
 function init(){
   locked(()=>{
     const initial={"registry.json":{schemaVersion:1,revision:0,items:[],unknownScope:["Discovery not yet completed"]},"config.json":{schemaVersion:1,mode:"auto",depth:"auto",quality:"premium",manualReview:false},"task-state.json":{schemaVersion:1,status:"pending",nextAction:"Discover interactions"},"motion-tokens.json":read(fileURLToPath(new URL("../assets/defaults/motion-tokens.json",import.meta.url)))};

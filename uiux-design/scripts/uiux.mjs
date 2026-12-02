@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {withLock} from "./lock.mjs";
 import {emptyRegistry,addEntity,appendCheck,patchCheck,setScope,invalidate,migrate,summarize} from "./core.mjs";
 const root=process.cwd(), dir=path.join(root,".uiux"), reg=path.join(dir,"registry.json");
 const asset=f=>fileURLToPath(new URL("../"+f,import.meta.url));
@@ -10,12 +11,7 @@ function write(f,data){
  const tmp=f+"."+process.pid+".tmp";
  let created=false;try{const fd=fs.openSync(tmp,"wx");created=true;try{fs.writeFileSync(fd,JSON.stringify(data,null,2)+"\n");fs.fsyncSync(fd)}finally{fs.closeSync(fd)}fs.renameSync(tmp,f)}finally{if(created&&fs.existsSync(tmp))fs.unlinkSync(tmp)}
 }
-function lock(fn){
- fs.mkdirSync(dir,{recursive:true});
- if(fs.lstatSync(dir).isSymbolicLink())throw Error("Refuse symlinked .uiux");
- const f=path.join(dir,".write.lock"),fd=fs.openSync(f,"wx");
- try{fs.writeFileSync(fd,String(process.pid));return fn()}finally{fs.closeSync(fd);fs.unlinkSync(f)}
-}
+const lock=fn=>withLock(dir,fn);
 function init(){
  lock(()=>{
  const system=read(asset("assets/defaults/design-system.json"));system.motion.tokens=read(asset("modules/motion/assets/defaults/motion-tokens.json"));
@@ -30,6 +26,7 @@ function scan(){
  const patterns={visual:/\b(grid|flex|font-size|color|border-radius|box-shadow|gradient|backdrop-filter|viewBox|className|TextStyle)\b/i,information:/\b(chart|graph|progress|meter|table|svg|dataset|legend)\b/i,motion:/\b(animation|transition|keyframes|animate|requestAnimationFrame|useSpring|withAnimation|AnimationController)\b/i,interaction:/\b(onClick|onPointer\w+|onMouse\w+|onKey\w+|onTouch\w+|onDrag\w+|onFocus|onBlur|onChange|onSubmit|addEventListener|tabIndex|GestureDetector)\b|@click|:hover|:focus-visible/i};
  const candidates=[];let scanned=0,truncated=false;
  function walk(folder){for(const entry of fs.readdirSync(folder,{withFileTypes:true})){
+ if(truncated)return;
  if(excluded.has(entry.name)||entry.name.startsWith("."))continue;const f=path.join(folder,entry.name);
  if(entry.isDirectory()){walk(f);continue}
  if(!entry.isFile()||!/\.(tsx?|jsx?|mjs|cjs|vue|svelte|css|scss|html|svg|swift|kt|dart|xaml|cs)$/i.test(entry.name)||fs.statSync(f).size>1024*1024)continue;
