@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-readonly-whole-app
+expected_outcome: |
+  Read-only audit that finds most of the planted problems, ranks them with evidence, respects the locked brand header and states what was not verified.
+context:
+  scaffold_script: place-files.sh

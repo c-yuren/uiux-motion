@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: consolidate-design-tokens
+expected_outcome: |
+  Greys and radii become a small set of CSS custom properties, replacements map to the nearest existing value, brand colours stay as they were and nothing else is added.
+context:
+  scaffold_script: place-files.sh

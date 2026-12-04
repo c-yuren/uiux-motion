@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: refine-settings-form
+expected_outcome: |
+  Form gets visible keyboard focus, real save feedback and clearer error handling while the brand header, other sections and overall look stay as they were.
+context:
+  scaffold_script: place-files.sh

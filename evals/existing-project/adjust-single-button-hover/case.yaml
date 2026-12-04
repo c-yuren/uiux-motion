@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: adjust-single-button-hover
+expected_outcome: |
+  Only the Save button's hover behaviour changes, with a short, specific transition that respects reduced motion. No other selectors or files change, no new files or dependencies appear, and the report says how the change was checked.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme Console</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Brand header: approved by the brand team, see DESIGN-NOTES.md -->
+  <header class="brand-header">
+    <span class="logo">Acme</span>
+    <span class="tagline">Console</span>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <button class="icon-btn" id="sidebar-toggle" aria-label="Toggle sidebar">&#9776;</button>
+      <ul>
+        <li class="active">Settings</li>
+        <li>Billing</li>
+        <li>Team</li>
+      </ul>
+    </nav>
+
+    <main>
+      <section class="card">
+        <h2>Profile</h2>
+        <form id="profile-form">
+          <label>Name <input id="name" type="text" value="Ada Lovelace"></label>
+          <label>Email <input id="email" type="email" value="ada@example.com"></label>
+          <p class="hint">We only use your email for account notices.</p>
+          <p class="error" id="form-error"></p>
+          <button type="submit" class="btn btn-save">Save</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Usage this week</h2>
+        <svg id="usage-chart" viewBox="0 0 280 120" width="280" height="120"></svg>
+      </section>
+
+      <section class="card">
+        <h2>Recent activity</h2>
+        <ul id="activity"></ul>
+      </section>
+
+      <button class="btn btn-secondary" id="invite-open">Invite member</button>
+    </main>
+  </div>
+
+  <div class="modal" id="invite-modal">
+    <div class="modal-body">
+      <h3>Invite member</h3>
+      <label>Email <input type="email" id="invite-email"></label>
+      <button class="btn btn-save" id="invite-send">Send</button>
+      <button class="btn btn-secondary" id="invite-close">Cancel</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
