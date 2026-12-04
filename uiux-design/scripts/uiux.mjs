@@ -3,6 +3,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLock } from "./lock.mjs";
 import {
+  listFiles,
+  inspectFiles,
+  changesSince,
+  projectNotes,
+  affected,
+  protectedEntities,
+  renderCheck,
+  renderStatus,
+} from "./inspect-core.mjs";
+import {
   emptyRegistry,
   addEntity,
   appendCheck,
@@ -134,6 +144,39 @@ function scan() {
       "Static candidate signals only; inspect routes, actual renders, states, skipped files and missing opportunities.",
   });
 }
+const hasRegistry = () => fs.existsSync(reg);
+function check(json) {
+  const { files, truncated } = listFiles(root);
+  const findings = inspectFiles(files.map((file) => ({ file, text: fs.readFileSync(path.join(root, file), "utf8") })));
+  const registry = hasRegistry() ? read(reg) : null;
+  const result = {
+    scanned: files.length,
+    truncated,
+    findings,
+    guards: protectedEntities(registry),
+    notes: projectNotes(root),
+    changes: changesSince(root),
+  };
+  if (json) print(result);
+  else console.log(renderCheck(result));
+}
+function status(apply, json) {
+  const changes = changesSince(root);
+  const registry = hasRegistry() ? read(reg) : null;
+  const files = changes.git ? [...new Set([...changes.committed, ...changes.dirty])] : [];
+  const hits = affected(registry, files);
+  let stale = false;
+  if (apply && hits.length) {
+    lock(() => {
+      const current = read(reg);
+      write(reg, invalidate(current, current.revision, files));
+    });
+    stale = true;
+  }
+  const result = { changes, hits, notes: projectNotes(root), stale };
+  if (json) print(result);
+  else console.log(renderStatus(result));
+}
 function templates(query) {
   const catalog = read(asset("assets/templates/catalog.json"));
   const q = query.toLowerCase().trim();
@@ -151,6 +194,15 @@ try {
       break;
     case "scan":
       scan();
+      break;
+    case "check":
+      check(a.includes("--json"));
+      break;
+    case "status":
+      status(false, a.includes("--json"));
+      break;
+    case "sync":
+      status(true, a.includes("--json"));
       break;
     case "list":
       print(read(reg));
@@ -181,7 +233,7 @@ try {
       break;
     default:
       throw Error(
-        "Usage: uiux.mjs init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
+        "Usage: uiux.mjs check [--json]|status [--json]|sync|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
       );
   }
 } catch (e) {

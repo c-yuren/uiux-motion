@@ -98,3 +98,75 @@ test("scan stops at the candidate limit and reports truncation", () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("check reports plain-language findings and respects protection", () => {
+  const p = project();
+  try {
+    p.run("init");
+    fs.writeFileSync(
+      path.join(p.root, "styles.css"),
+      ".a { outline: none; transition: all 600ms linear; }\n/* #123456 #234567 */\n",
+    );
+    fs.writeFileSync(path.join(p.root, "index.html"), '<html><img src="x.png"><div onclick="go()">Go</div></html>');
+    fs.writeFileSync(path.join(p.root, "DESIGN-NOTES.md"), "Header is locked.");
+    const json = JSON.parse(p.run("check", "--json").stdout);
+    const ids = json.findings.map((f) => f.id);
+    for (const id of [
+      "focus-removed",
+      "transition-all",
+      "slow-motion",
+      "no-reduced-motion",
+      "img-no-alt",
+      "div-click",
+      "no-lang",
+    ])
+      assert.ok(ids.includes(id), id);
+    assert.equal(json.findings[0].severity, "fix-first");
+    assert.ok(!json.findings.some((f) => f.where.some((w) => w.line && w.file === "styles.css" && w.line === 2)));
+    assert.deepEqual(json.notes, ["DESIGN-NOTES.md"]);
+    const text = p.run("check").stdout;
+    assert.match(text, /Fix first/);
+    assert.match(text, /Read before editing: DESIGN-NOTES\.md/);
+  } finally {
+    fs.rmSync(p.root, { recursive: true, force: true });
+  }
+});
+
+test("status and sync mark checks stale when files changed after the last saved state", () => {
+  const p = project();
+  const git = (...args) => spawnSync("git", args, { cwd: p.root, encoding: "utf8" });
+  try {
+    git("init", "-q");
+    git("config", "user.email", "t@example.com");
+    git("config", "user.name", "t");
+    fs.writeFileSync(path.join(p.root, "a.html"), "<p>a</p>");
+    fs.writeFileSync(path.join(p.root, "b.css"), "p{}");
+    p.run("init");
+    const entity = {
+      id: "card",
+      component: "Card",
+      context: "home",
+      sourceFiles: ["a.html"],
+      dependencies: [],
+      checks: [{ id: "look", dimension: "visual", subject: "layout" }],
+    };
+    fs.writeFileSync(path.join(p.root, "entity.json"), JSON.stringify(entity));
+    assert.equal(p.run("add", "0", "entity.json").status, 0);
+    git("add", "-A");
+    git("commit", "-qm", "state");
+    assert.match(p.run("status").stdout, /No saved check depends on a changed file/);
+    fs.writeFileSync(path.join(p.root, "a.html"), "<p>changed</p>");
+    git("commit", "-qam", "teammate edit");
+    const before = JSON.parse(p.run("status", "--json").stdout);
+    assert.deepEqual(
+      before.hits.map((h) => h.id),
+      ["card"],
+    );
+    assert.equal(before.stale, false);
+    assert.equal(JSON.parse(p.run("list").stdout).entities[0].checks[0].status, "pending");
+    assert.match(p.run("sync").stdout, /Marked them stale/);
+    assert.equal(JSON.parse(p.run("list").stdout).entities[0].checks[0].status, "stale");
+  } finally {
+    fs.rmSync(p.root, { recursive: true, force: true });
+  }
+});

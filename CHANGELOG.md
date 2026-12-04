@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Added `uiux.mjs check` (plain-language prioritised static review of an existing project), `status` (what changed since the last saved design state and which checks it affects) and `sync` (mark those checks stale).
+- Existing-work guidance now starts with a four-step quick path (look, tell, change, prove) and a fixed plain-language report order.
+
 ## 1.3.2 — Existing-project behaviour
 - SKILL.md: add a "Load by task" table so each intent's workflow, audit and quality files are read first, and an "Existing work: minimum bar" section (project locks, smallest scope, verify in a real render, state unverified checks).
 - When a high-impact change cannot be confirmed, deliver isolated proposals under `.uiux/proposals/` and leave existing files untouched; mirrored in `workflows/existing/redesign.md` and `core/operations.md`.

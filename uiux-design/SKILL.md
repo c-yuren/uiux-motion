@@ -21,6 +21,8 @@ These short files hold the protection rules, verification gates and report forma
 | Create something new | [creation](workflows/creation/guide.md), [design](workflows/design/guide.md) |
 | Migrate, resume, system, learn, explore | the matching file in [workflows/shared](workflows/shared/) |
 ## Existing work: minimum bar
+- Look first, cheaply: from the project root run `node <this skill>/scripts/uiux.mjs status` (what changed since the last saved design state, which saved checks that makes stale, which notes to read) and, for audits or "something feels off" requests, `... check` (a plain-language, prioritised list of likely problems with file:line). Both are read-only; `sync` marks stale checks. They are static: they never replace looking at the real render.
+- Talk to the user in plain words: say what you found, what you changed, what you deliberately left alone (and why), and what needs their decision. Offer numbered choices instead of open questions.
 - Before editing, look for project constraints: DESIGN/README/CONTRIBUTING notes, comments such as locked or approved, .uiux state, git status. These are user locks; honor them and name them in your report.
 - Change the smallest scope that does the job. A shared selector or component may have other consumers; check before widening.
 - High-impact change (whole-page or brand redesign, information architecture, core workflow) needs confirmation of direction. If nobody can answer, for example in an unattended or one-shot run, do not overwrite existing files: deliver the proposal as isolated design files or prototypes (for example under .uiux/proposals/), leave the originals untouched, and state the question you would have asked and what you will do once it is answered.

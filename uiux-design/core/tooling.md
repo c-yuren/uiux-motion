@@ -10,6 +10,7 @@ node /path/uiux-design/scripts/uiux.mjs patch 2 sidebar toggle patch.json
 node /path/uiux-design/scripts/uiux.mjs report
 node /path/uiux-design/scripts/uiux.mjs templates information
 ```
+Fast path for existing projects (no revision needed, text output, `--json` for machines): `uiux.mjs status` reports what changed in git since `.uiux/registry.json` was last committed plus uncommitted work, and which saved checks depend on those files; `uiux.mjs sync` marks exactly those checks stale; `uiux.mjs check` runs deterministic static checks (invisible focus, `transition: all`, slow or linear transitions, missing reduced-motion, native alert/confirm, images without alt, clickable divs, blocked zoom, missing lang, truncated chart axes, colour/radius/font-size sprawl) and prints a prioritised plain-language list with file:line. Static results are candidates, not coverage.
 Always read current revision before mutations; examples use sequential illustrative revisions. JSON input for add:
 ```json
 {"id":"sidebar","component":"Sidebar","context":"home","sourceFiles":["src/Sidebar.tsx"],"checks":[{"id":"appearance","dimension":"visual","subject":"layout"},{"id":"toggle","dimension":"motion","subject":"open-close"}]}
