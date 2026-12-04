@@ -199,3 +199,39 @@ test("check also covers labels, contrast and native toolkits", () => {
     fs.rmSync(p.root, { recursive: true, force: true });
   }
 });
+
+test("check covers Android layout XML and React Native, and ignores unrelated XML", () => {
+  const p = project();
+  try {
+    const w = (f, t) => {
+      fs.mkdirSync(path.dirname(path.join(p.root, f)), { recursive: true });
+      fs.writeFileSync(path.join(p.root, f), t);
+    };
+    w(
+      "app/src/main/res/layout/main.xml",
+      '<LinearLayout>\n<ImageView android:src="@drawable/a" />\n<EditText android:id="@+id/n" />\n<EditText android:hint="Email" />\n<TextView android:textSize="10sp" android:textColor="#aaaaaa" />\n<TextView android:textSize="14dp" />\n<Button android:layout_width="30dp" android:layout_height="48dp" />\n</LinearLayout>',
+    );
+    w("pom.xml", "<project><ImageView/></project>");
+    w(
+      "Screen.js",
+      "import { Animated, Pressable, TextInput, Image } from 'react-native';\nAnimated.timing(v, {}).start();\n<Image source={a} />\n<Pressable onPress={go}><Text>Go</Text></Pressable>\n<TextInput placeholder=\"Name\" />\n",
+    );
+    const r = JSON.parse(p.run("check", "--json").stdout);
+    assert.equal(r.scanned, 2);
+    const at = (id) =>
+      r.findings
+        .find((x) => x.id === id)
+        ?.where.map((x) => `${x.file.split("/").pop()}:${x.line}`)
+        .sort();
+    assert.deepEqual(at("native-no-label"), ["Screen.js:3", "main.xml:2"]);
+    assert.deepEqual(at("input-no-label"), ["Screen.js:5", "main.xml:3"]);
+    assert.deepEqual(at("small-text"), ["main.xml:5"]);
+    assert.deepEqual(at("text-not-sp"), ["main.xml:6"]);
+    assert.deepEqual(at("small-tap-target"), ["main.xml:7"]);
+    assert.deepEqual(at("rn-no-role"), ["Screen.js:4"]);
+    assert.ok(at("no-reduced-motion-react-native"));
+    assert.ok(!at("no-reduced-motion"));
+  } finally {
+    fs.rmSync(p.root, { recursive: true, force: true });
+  }
+});

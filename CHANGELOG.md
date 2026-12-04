@@ -2,7 +2,7 @@
 
 ## Unreleased
 - Added `uiux.mjs check` (plain-language prioritised static review of an existing project), `status` (what changed since the last saved design state and which checks it affects) and `sync` (mark those checks stale).
-- `check` also flags very light text, unlabelled form fields and icon-only buttons, and has first rules for Swift, Kotlin and Dart sources.
+- `check` also flags very light text, unlabelled form fields and icon-only buttons, and has first rules for Swift, Kotlin, Dart, Android layout XML (res/layout*) and React Native sources.
 - Existing-work guidance now starts with a four-step quick path (look, tell, change, prove) and a fixed plain-language report order.
 
 ## 1.3.2 — Existing-project behaviour

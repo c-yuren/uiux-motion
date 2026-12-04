@@ -3,6 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { normalizePath } from "./core.mjs";
 import { extraRules } from "./inspect-extra.mjs";
+import { mobileRules, isReactNative } from "./inspect-mobile.mjs";
 
 export const EXCLUDED = new Set([
   "node_modules",
@@ -29,7 +30,7 @@ export function listFiles(root, limit = 3000) {
       if (EXCLUDED.has(e.name) || e.name.startsWith(".")) continue;
       const f = path.join(dir, e.name);
       if (e.isDirectory()) walk(f);
-      else if (e.isFile() && SOURCE.test(e.name) && fs.statSync(f).size <= 1024 * 1024) {
+      else if (e.isFile() && wanted(normalizePath(path.relative(root, f))) && fs.statSync(f).size <= 1024 * 1024) {
         if (files.length >= limit) truncated = true;
         else files.push(normalizePath(path.relative(root, f)));
       }
@@ -39,6 +40,7 @@ export function listFiles(root, limit = 3000) {
   return { files, truncated };
 }
 
+const wanted = (rel) => SOURCE.test(rel) || (/\.xml$/i.test(rel) && /(^|\/)res\/layout[^/]*\//.test(rel));
 const stripCssComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
 const hex = (h) => {
   h = h.toLowerCase();
@@ -114,7 +116,7 @@ export function inspectFiles(inputs) {
           n,
         );
       if (/\b(transition|animation)\b[^;{]*:/i.test(l) || /\b(transition|animation)\s*:/i.test(l)) {
-        if (!/\.(swift|kt|dart)$/i.test(file)) motionSeen = true;
+        if (!/\.(swift|kt|dart)$/i.test(file) && !isReactNative(text)) motionSeen = true;
         const slow = [...l.matchAll(/(\d*\.?\d+)(ms|s)\b/g)].some((m) => ms(Number(m[1]), m[2]) >= 500);
         if (slow && !/infinite/i.test(l))
           add(
@@ -214,6 +216,7 @@ export function inspectFiles(inputs) {
     });
   }
   extraRules(all, add);
+  mobileRules(all, add);
   if (motionSeen && !reducedSeen)
     add("no-reduced-motion", {
       severity: "fix-first",
