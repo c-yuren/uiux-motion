@@ -1,18 +1,22 @@
 # Changelog
 
 ## Unreleased
+
 - Added `uiux.mjs check` (plain-language prioritised static review of an existing project), `status` (what changed since the last saved design state and which checks it affects) and `sync` (mark those checks stale).
 - `check` also flags very light text, unlabelled form fields and icon-only buttons, and has first rules for Swift, Kotlin, Dart, Android layout XML (res/layout*) and React Native sources.
 - `check` ignores comments (documentation examples), compiled output (sourceMappingURL), TypeScript generics and spread props, and skips SCSS/LESS variable definitions; tuned against real packages (react-native-paper, @react-navigation/elements, Pico CSS).
+- Resume and audit workflows now use `status`/`sync`/`check`; audit reports are written for people (grouped, numbered, with why and fix size). SKILL.md is shorter (resource discovery details moved to the provider guide).
 - Existing-work guidance now starts with a four-step quick path (look, tell, change, prove) and a fixed plain-language report order.
 
 ## 1.3.2 — Existing-project behaviour
+
 - SKILL.md: add a "Load by task" table so each intent's workflow, audit and quality files are read first, and an "Existing work: minimum bar" section (project locks, smallest scope, verify in a real render, state unverified checks).
 - When a high-impact change cannot be confirmed, deliver isolated proposals under `.uiux/proposals/` and leave existing files untouched; mirrored in `workflows/existing/redesign.md` and `core/operations.md`.
 - Design contract guide: copy the example, valid `authorization` values, run `context.mjs contract-check` before handoff.
 - New `evals/existing-project/` fixture, five scenario cases and measurement script; results recorded there.
 
 ## 1.3.1 — Reliability and tooling
+
 - Reclaim write locks left by crashed processes (dead pid or older than 10 minutes) and explain live-lock conflicts; shared by the unified and legacy motion CLIs.
 - Normalize project-relative paths (`./`, backslashes, duplicate slashes) so `invalidate` no longer misses changed files; stored `sourceFiles`/`dependencies` are normalized too.
 - `scan` stops walking once the candidate limit is reached.
@@ -24,29 +28,33 @@
 - Documentation consolidated: version-stacked headings removed, full Traditional Chinese README, accurate acceptance status.
 
 ## 1.3.0 — Design resource discovery
+
 - Optional UI Moments provider, pinned metadata index for 884 entries.
 - Offline search and source/license resolution; explicit bounded source retrieval; reviewed local-checkout index refresh.
 - Preserve existing modular architecture, original design alternatives and no mandatory dependencies.
 
 ## 1.2.1 — Global activation refinement
+
 - Global-first optional native discovery, L0–L4 activation and duplicate workflow protection.
 - Field-level preferences and project isolation; no changes to existing registry or config schema.
 - Read-only activation resolver, host installation guide, examples and tests.
 
 ## 1.2.0 — Context-aware workflows
+
 - Composable product, platform, input and medium profiles.
 - Separate existing/new task intents and Design/Produce stages with explicit authorization boundaries.
 - Lightweight local changes, Design Contract and optional deterministic context CLI.
 - Contextual template ranking, examples, schemas and test cases. Existing registry and motion capabilities retained.
 
 ## 1.1.0 — Unified UIUX Design
+
 - Canonical single skill uiux-design; preserve all prior motion reference files, assets, scripts, schemas and tests.
 - Add visual, information, interaction, creativity and template modules.
 - Add shared routing, design registry, quality and state protocols, local template catalog, previews and optional unified CLI.
 - Non-destructive .motion registry migration; retain old tooling and project data. Visual/native runtime validation remains environment-dependent.
 
 ## 1.0.0 — UIUX Motion
+
 - Unified motion skill entry, workflow routing, motion knowledge, exhaustive and incremental audit protocol.
 - Optional local registry CLI, browser discovery, playground, schemas and tests.
 - Explicit evidence, protection, handoff and partial-verification rules.
-

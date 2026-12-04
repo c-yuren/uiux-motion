@@ -14,7 +14,7 @@ Classify relevance before loading references. L0: unrelated, stop using this ski
 
 ## Load by task
 
-These short files hold the protection rules, verification gates and report formats that this entry file only summarizes. Read the row for your task before changing or reporting anything, even for a small task: they are brief, and skipping them is how locks and verification get missed. Add [routing](core/routing.md) and [operations](core/operations.md) for integrated or product-wide work, or when the intent is unclear.
+These short files hold the protection rules, verification gates and report formats that this entry file only summarizes. Before your first edit or report, open every file in the row for your task, even for a small task: they are brief, and skipping them is how locks and verification get missed. Add [routing](core/routing.md) and [operations](core/operations.md) for integrated or product-wide work, or when the intent is unclear.
 
 | Task                                    | Read first                                                                                                                                                                       |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -55,7 +55,7 @@ These short files hold the protection rules, verification gates and report forma
 
 ## Optional design resource discovery
 
-For meaningful control, motion, feedback, data visualization or creative alternatives, consider UI Moments (https://guanmo-ai.github.io/ui-moments/; https://github.com/guanmo-ai/ui-moments) alongside native primitives, local templates and original designs. It is optional, not a default visual style. Read [provider guide](integrations/providers/ui-moments/guide.md) if accessible; search the local metadata index via scripts/provider.mjs or native tools. If only SKILL.md is available, use the public gallery when network access is authorized; otherwise design independently and disclose missing references. Compare relevant examples by purpose, input, platform, dependencies, accessibility and cost; review exact license, attribution and source before reuse. Never automatically install or execute remote code. Do not inflate local fixes or bypass Design/Produce authority.
+For meaningful control, motion, feedback, data visualization or creative alternatives, consider UI Moments (https://guanmo-ai.github.io/ui-moments/; https://github.com/guanmo-ai/ui-moments) alongside native primitives, local templates and original designs. It is optional, never a default style, and never a reason to inflate a local fix. Read [provider guide](integrations/providers/ui-moments/guide.md) first; it covers search, licensing review, network rules and fallbacks. If that guide is unreachable, use the public gallery only when network access is authorized, otherwise design independently and say which references you could not check.
 
 ## Non-negotiable
 
