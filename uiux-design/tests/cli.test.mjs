@@ -170,3 +170,32 @@ test("status and sync mark checks stale when files changed after the last saved 
     fs.rmSync(p.root, { recursive: true, force: true });
   }
 });
+
+test("check also covers labels, contrast and native toolkits", () => {
+  const p = project();
+  try {
+    const w = (f, t) => fs.writeFileSync(path.join(p.root, f), t);
+    w(
+      "page.html",
+      '<html lang="en"><input type="text">\n<label for="e">E</label><input id="e">\n<label>P <input></label>\n<button><svg></svg></button>\n<button><svg></svg> Save</button>\n<style>.h{color:#aaa}.b{background:#222;color:#aaa}</style></html>',
+    );
+    w(
+      "Home.swift",
+      'Image("hero")\nImage(systemName: "gear").accessibilityLabel("Settings")\n.animation(.easeIn, value: x)\n',
+    );
+    w(
+      "Screen.kt",
+      'val a by animateFloatAsState(1f)\nIcon(Icons.Default.Add)\nIcon(Icons.Default.Add, contentDescription = "Add")\n',
+    );
+    const f = JSON.parse(p.run("check", "--json").stdout).findings;
+    const at = (id) => f.find((x) => x.id === id)?.where.map((w) => `${w.file}:${w.line}`);
+    assert.deepEqual(at("input-no-label"), ["page.html:1"]);
+    assert.deepEqual(at("icon-button-no-name"), ["page.html:4"]);
+    assert.deepEqual(at("low-contrast-text"), ["page.html:6"]);
+    assert.deepEqual(at("native-no-label"), ["Home.swift:1", "Screen.kt:2"]);
+    assert.ok(at("no-reduced-motion-swift") && at("no-reduced-motion-kotlin"));
+    assert.ok(!at("no-reduced-motion"), "native animation must not trigger the web rule");
+  } finally {
+    fs.rmSync(p.root, { recursive: true, force: true });
+  }
+});

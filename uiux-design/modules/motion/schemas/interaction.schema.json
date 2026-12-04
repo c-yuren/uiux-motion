@@ -2,12 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Interaction",
   "type": "object",
-  "required": [
-    "id",
-    "component",
-    "interaction",
-    "context"
-  ],
+  "required": ["id", "component", "interaction", "context"],
   "properties": {
     "id": {
       "type": "string",
@@ -38,37 +33,13 @@
       }
     },
     "status": {
-      "enum": [
-        "pending",
-        "reviewed",
-        "implemented",
-        "verified",
-        "failed",
-        "blocked",
-        "stale",
-        "skipped"
-      ]
+      "enum": ["pending", "reviewed", "implemented", "verified", "failed", "blocked", "stale", "skipped"]
     },
     "decision": {
-      "enum": [
-        null,
-        "keep",
-        "refine",
-        "add",
-        "replace",
-        "simplify",
-        "repair",
-        "remove"
-      ]
+      "enum": [null, "keep", "refine", "add", "replace", "simplify", "repair", "remove"]
     },
     "protection": {
-      "enum": [
-        "open",
-        "preferred",
-        "approved",
-        "locked",
-        "protected"
-      ]
+      "enum": ["open", "preferred", "approved", "locked", "protected"]
     },
     "gates": {
       "type": "object"
@@ -77,10 +48,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "path",
-          "description"
-        ],
+        "required": ["path", "description"],
         "properties": {
           "path": {
             "type": "string"

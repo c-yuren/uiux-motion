@@ -15,12 +15,7 @@
       "minimum": 1
     },
     "status": {
-      "enum": [
-        "draft",
-        "ready",
-        "approved",
-        "superseded"
-      ]
+      "enum": ["draft", "ready", "approved", "superseded"]
     },
     "goal": {
       "type": "string",
@@ -48,10 +43,7 @@
           }
         }
       },
-      "required": [
-        "inScope",
-        "outOfScope"
-      ]
+      "required": ["inScope", "outOfScope"]
     },
     "baseline": {
       "type": "string"
@@ -91,30 +83,13 @@
             "minLength": 1
           },
           "domain": {
-            "enum": [
-              "visual",
-              "motion",
-              "information",
-              "interaction",
-              "system",
-              "technical"
-            ]
+            "enum": ["visual", "motion", "information", "interaction", "system", "technical"]
           },
           "impact": {
-            "enum": [
-              "low",
-              "medium",
-              "high"
-            ]
+            "enum": ["low", "medium", "high"]
           },
           "status": {
-            "enum": [
-              "proposed",
-              "accepted",
-              "approved",
-              "rejected",
-              "locked"
-            ]
+            "enum": ["proposed", "accepted", "approved", "rejected", "locked"]
           },
           "rationale": {
             "type": "string"
@@ -123,13 +98,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "description",
-          "domain",
-          "impact",
-          "status"
-        ]
+        "required": ["id", "description", "domain", "impact", "status"]
       }
     },
     "tokens": {

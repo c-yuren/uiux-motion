@@ -13,68 +13,33 @@
     "productTypes": {
       "type": "array",
       "items": {
-        "enum": [
-          "tool",
-          "presentation",
-          "dashboard",
-          "content",
-          "commerce",
-          "artifact"
-        ]
+        "enum": ["tool", "presentation", "dashboard", "content", "commerce", "artifact"]
       },
       "uniqueItems": true
     },
     "platforms": {
       "type": "array",
       "items": {
-        "enum": [
-          "desktop",
-          "mobile",
-          "web",
-          "tablet",
-          "print"
-        ]
+        "enum": ["desktop", "mobile", "web", "tablet", "print"]
       },
       "uniqueItems": true
     },
     "inputs": {
       "type": "array",
       "items": {
-        "enum": [
-          "mouse",
-          "keyboard",
-          "touch",
-          "stylus",
-          "assistive"
-        ]
+        "enum": ["mouse", "keyboard", "touch", "stylus", "assistive"]
       },
       "uniqueItems": true
     },
     "usage": {
       "type": "array",
       "items": {
-        "enum": [
-          "productivity",
-          "monitoring",
-          "browsing",
-          "reading",
-          "presentation"
-        ]
+        "enum": ["productivity", "monitoring", "browsing", "reading", "presentation"]
       },
       "uniqueItems": true
     },
     "medium": {
-      "enum": [
-        "interactive-ui",
-        "html",
-        "svg",
-        "pdf",
-        "print",
-        "slides",
-        "image",
-        "video",
-        "unknown"
-      ]
+      "enum": ["interactive-ui", "html", "svg", "pdf", "print", "slides", "image", "video", "unknown"]
     },
     "intent": {
       "enum": [
@@ -94,62 +59,27 @@
       ]
     },
     "stage": {
-      "enum": [
-        "auto",
-        "design",
-        "produce",
-        "both"
-      ]
+      "enum": ["auto", "design", "produce", "both"]
     },
     "scope": {
-      "enum": [
-        "local",
-        "feature",
-        "product"
-      ]
+      "enum": ["local", "feature", "product"]
     },
     "depth": {
-      "enum": [
-        "auto",
-        "quick",
-        "balanced",
-        "deep",
-        "extreme"
-      ]
+      "enum": ["auto", "quick", "balanced", "deep", "extreme"]
     },
     "existing": {
-      "enum": [
-        "yes",
-        "no",
-        "unknown"
-      ]
+      "enum": ["yes", "no", "unknown"]
     },
     "impact": {
-      "enum": [
-        "low",
-        "medium",
-        "high",
-        "unknown"
-      ]
+      "enum": ["low", "medium", "high", "unknown"]
     },
     "authorization": {
-      "enum": [
-        "unspecified",
-        "read-only",
-        "implementation-requested"
-      ]
+      "enum": ["unspecified", "read-only", "implementation-requested"]
     },
     "domains": {
       "type": "array",
       "items": {
-        "enum": [
-          "visual",
-          "motion",
-          "information",
-          "interaction",
-          "creativity",
-          "templates"
-        ]
+        "enum": ["visual", "motion", "information", "interaction", "creativity", "templates"]
       },
       "uniqueItems": true
     },
@@ -157,8 +87,5 @@
       "type": "boolean"
     }
   },
-  "required": [
-    "schemaVersion",
-    "intent"
-  ]
+  "required": ["schemaVersion", "intent"]
 }

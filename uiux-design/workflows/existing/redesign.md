@@ -1,3 +1,4 @@
 # Redesign
+
 Explicitly distinguish surface redesign from changing user flow/brand/architecture. Preserve business semantics, data and user locks; explore different structures, visual grammar and interaction approaches. Build isolated prototypes and a full contract for significant redesign; obtain confirmation for unresolved high-impact decisions. Produce in reversible batches, verify feature parity, accessibility and migration paths. No unrelated rewrite.
 If direction cannot be confirmed (no one can answer), stop at the Design stage: write proposals or prototypes as new isolated files, leave existing files unchanged, and report the open questions and what you will do once answered. A redesign request alone is not confirmation of unresolved high-impact decisions such as moved actions, new layout structure or a changed workflow.

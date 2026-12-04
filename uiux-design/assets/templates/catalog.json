@@ -4,106 +4,41 @@
     {
       "id": "editorial-dashboard",
       "file": "editorial-dashboard.html",
-      "tags": [
-        "visual",
-        "information",
-        "layout",
-        "responsive"
-      ],
+      "tags": ["visual", "information", "layout", "responsive"],
       "framework": "html-css",
       "origin": "original repository example",
       "license": "repository owner may reuse; no third-party assets; redistribution license not specified",
       "dependencies": [],
-      "productTypes": [
-        "dashboard",
-        "tool"
-      ],
-      "platforms": [
-        "web",
-        "desktop",
-        "mobile",
-        "tablet"
-      ],
-      "stages": [
-        "design",
-        "produce"
-      ],
-      "intentTags": [
-        "create",
-        "extend",
-        "refine",
-        "explore"
-      ]
+      "productTypes": ["dashboard", "tool"],
+      "platforms": ["web", "desktop", "mobile", "tablet"],
+      "stages": ["design", "produce"],
+      "intentTags": ["create", "extend", "refine", "explore"]
     },
     {
       "id": "dual-quota",
       "file": "dual-quota.svg",
-      "tags": [
-        "visual",
-        "information",
-        "iconography",
-        "data"
-      ],
+      "tags": ["visual", "information", "iconography", "data"],
       "framework": "svg",
       "origin": "original repository example",
       "license": "repository owner may reuse; no third-party assets; redistribution license not specified",
       "dependencies": [],
-      "productTypes": [
-        "dashboard",
-        "tool",
-        "artifact"
-      ],
-      "platforms": [
-        "desktop",
-        "web",
-        "mobile",
-        "tablet",
-        "print"
-      ],
-      "stages": [
-        "design",
-        "produce"
-      ],
-      "intentTags": [
-        "create",
-        "extend",
-        "refine",
-        "explore"
-      ]
+      "productTypes": ["dashboard", "tool", "artifact"],
+      "platforms": ["desktop", "web", "mobile", "tablet", "print"],
+      "stages": ["design", "produce"],
+      "intentTags": ["create", "extend", "refine", "explore"]
     },
     {
       "id": "ambient-material",
       "file": "ambient-material.html",
-      "tags": [
-        "visual",
-        "motion",
-        "effects",
-        "material"
-      ],
+      "tags": ["visual", "motion", "effects", "material"],
       "framework": "html-css",
       "origin": "original repository example",
       "license": "repository owner may reuse; no third-party assets; redistribution license not specified",
       "dependencies": [],
-      "productTypes": [
-        "presentation",
-        "artifact"
-      ],
-      "platforms": [
-        "web",
-        "desktop",
-        "mobile",
-        "tablet"
-      ],
-      "stages": [
-        "design",
-        "produce"
-      ],
-      "intentTags": [
-        "create",
-        "extend",
-        "refine",
-        "explore"
-      ]
+      "productTypes": ["presentation", "artifact"],
+      "platforms": ["web", "desktop", "mobile", "tablet"],
+      "stages": ["design", "produce"],
+      "intentTags": ["create", "extend", "refine", "explore"]
     }
   ]
 }

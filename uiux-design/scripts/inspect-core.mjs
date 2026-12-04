@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { normalizePath } from "./core.mjs";
+import { extraRules } from "./inspect-extra.mjs";
 
 export const EXCLUDED = new Set([
   "node_modules",
@@ -15,7 +16,7 @@ export const EXCLUDED = new Set([
   "vendor",
   ".venv",
 ]);
-const SOURCE = /\.(tsx?|jsx?|mjs|cjs|vue|svelte|css|scss|less|html|svg)$/i;
+const SOURCE = /\.(tsx?|jsx?|mjs|cjs|vue|svelte|css|scss|less|html|svg|swift|kt|dart)$/i;
 const NOTE_FILES = /^(design|design-notes|style-?guide|brand|ui-?guidelines|contributing|agents|claude)$/i;
 const SEVERITY = { "fix-first": 0, "worth-fixing": 1, "nice-to-have": 2 };
 
@@ -113,7 +114,7 @@ export function inspectFiles(inputs) {
           n,
         );
       if (/\b(transition|animation)\b[^;{]*:/i.test(l) || /\b(transition|animation)\s*:/i.test(l)) {
-        motionSeen = true;
+        if (!/\.(swift|kt|dart)$/i.test(file)) motionSeen = true;
         const slow = [...l.matchAll(/(\d*\.?\d+)(ms|s)\b/g)].some((m) => ms(Number(m[1]), m[2]) >= 500);
         if (slow && !/infinite/i.test(l))
           add(
@@ -212,6 +213,7 @@ export function inspectFiles(inputs) {
         );
     });
   }
+  extraRules(all, add);
   if (motionSeen && !reducedSeen)
     add("no-reduced-motion", {
       severity: "fix-first",

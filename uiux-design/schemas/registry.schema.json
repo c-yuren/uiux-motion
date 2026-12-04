@@ -2,13 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "UIUX Design Registry",
   "type": "object",
-  "required": [
-    "schemaVersion",
-    "revision",
-    "entities",
-    "unknownScope",
-    "migrations"
-  ],
+  "required": ["schemaVersion", "revision", "entities", "unknownScope", "migrations"],
   "properties": {
     "schemaVersion": {
       "const": 1
@@ -44,67 +38,32 @@
     },
     "check": {
       "type": "object",
-      "required": [
-        "id",
-        "dimension",
-        "subject"
-      ],
+      "required": ["id", "dimension", "subject"],
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
         },
         "dimension": {
-          "enum": [
-            "visual",
-            "information",
-            "motion",
-            "interaction"
-          ]
+          "enum": ["visual", "information", "motion", "interaction"]
         },
         "subject": {
           "type": "string",
           "minLength": 1
         },
         "status": {
-          "enum": [
-            "pending",
-            "reviewed",
-            "implemented",
-            "verified",
-            "failed",
-            "blocked",
-            "stale",
-            "skipped"
-          ]
+          "enum": ["pending", "reviewed", "implemented", "verified", "failed", "blocked", "stale", "skipped"]
         },
         "decision": {
-          "enum": [
-            null,
-            "keep",
-            "refine",
-            "add",
-            "replace",
-            "simplify",
-            "repair",
-            "remove"
-          ]
+          "enum": [null, "keep", "refine", "add", "replace", "simplify", "repair", "remove"]
         },
         "gates": {
           "type": "object",
           "additionalProperties": {
             "type": "object",
-            "required": [
-              "status",
-              "reason"
-            ],
+            "required": ["status", "reason"],
             "properties": {
               "status": {
-                "enum": [
-                  "pass",
-                  "fail",
-                  "unknown",
-                  "na"
-                ]
+                "enum": ["pass", "fail", "unknown", "na"]
               },
               "reason": {
                 "type": "string",
@@ -123,10 +82,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "path",
-              "description"
-            ],
+            "required": ["path", "description"],
             "properties": {
               "path": {
                 "type": "string"
@@ -141,12 +97,7 @@
     },
     "entity": {
       "type": "object",
-      "required": [
-        "id",
-        "component",
-        "context",
-        "checks"
-      ],
+      "required": ["id", "component", "context", "checks"],
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
@@ -160,13 +111,7 @@
           "minLength": 1
         },
         "protection": {
-          "enum": [
-            "open",
-            "preferred",
-            "approved",
-            "locked",
-            "protected"
-          ]
+          "enum": ["open", "preferred", "approved", "locked", "protected"]
         },
         "sourceFiles": {
           "type": "array",

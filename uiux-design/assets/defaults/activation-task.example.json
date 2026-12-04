@@ -2,9 +2,7 @@
   "relevance": "direct",
   "scope": "local",
   "request": "auto",
-  "domains": [
-    "motion"
-  ],
+  "domains": ["motion"],
   "alreadyActive": false,
   "overrides": {}
 }

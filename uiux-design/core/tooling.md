@@ -1,5 +1,7 @@
 # Tooling
+
 Node.js 18+ optional CLI, no runtime dependencies. Run inside the target project, substituting the installed absolute skill path:
+
 ```sh
 node /path/uiux-design/scripts/uiux.mjs init
 node /path/uiux-design/scripts/uiux.mjs scan
@@ -10,11 +12,23 @@ node /path/uiux-design/scripts/uiux.mjs patch 2 sidebar toggle patch.json
 node /path/uiux-design/scripts/uiux.mjs report
 node /path/uiux-design/scripts/uiux.mjs templates information
 ```
-Fast path for existing projects (no revision needed, text output, `--json` for machines): `uiux.mjs status` reports what changed in git since `.uiux/registry.json` was last committed plus uncommitted work, and which saved checks depend on those files; `uiux.mjs sync` marks exactly those checks stale; `uiux.mjs check` runs deterministic static checks (invisible focus, `transition: all`, slow or linear transitions, missing reduced-motion, native alert/confirm, images without alt, clickable divs, blocked zoom, missing lang, truncated chart axes, colour/radius/font-size sprawl) and prints a prioritised plain-language list with file:line. Static results are candidates, not coverage.
+
+Fast path for existing projects (no revision needed, text output, `--json` for machines): `uiux.mjs status` reports what changed in git since `.uiux/registry.json` was last committed plus uncommitted work, and which saved checks depend on those files; `uiux.mjs sync` marks exactly those checks stale; `uiux.mjs check` runs deterministic static checks (invisible focus, `transition: all`, slow or linear transitions, missing reduced-motion, native alert/confirm, images without alt, clickable divs, blocked zoom, missing lang, truncated chart axes, colour/radius/font-size sprawl, very light text colours, form fields and icon-only buttons without names, and for Swift, Kotlin and Dart: reduce-motion handling, unlabelled images/icons, tiny fixed font sizes, inline colour sprawl) and prints a prioritised plain-language list with file:line. Static results are candidates, not coverage.
 Always read current revision before mutations; examples use sequential illustrative revisions. JSON input for add:
+
 ```json
-{"id":"sidebar","component":"Sidebar","context":"home","sourceFiles":["src/Sidebar.tsx"],"checks":[{"id":"appearance","dimension":"visual","subject":"layout"},{"id":"toggle","dimension":"motion","subject":"open-close"}]}
+{
+  "id": "sidebar",
+  "component": "Sidebar",
+  "context": "home",
+  "sourceFiles": ["src/Sidebar.tsx"],
+  "checks": [
+    { "id": "appearance", "dimension": "visual", "subject": "layout" },
+    { "id": "toggle", "dimension": "motion", "subject": "open-close" }
+  ]
+}
 ```
+
 Write commands take `.uiux/.write.lock`. A lock left behind by a crashed process (dead pid, or older than 10 minutes) is reclaimed automatically; if a live command really holds it you get an explicit error, and if nothing is running you may delete the file. Project-relative paths are normalized (`./src/a.ts`, `src\\a.ts` and `src/a.ts` are the same file) so invalidation matches regardless of spelling.
 Patch changes a single check; retain evidence only if still valid. Gate status pass requires a reason and matching evidence paths; verified also requires actual visual evidence and relevant gate dispositions. CLI validates metadata shape, not authenticity. Record actual artifact and environment in evidence descriptions or linked reports.
 Use `scope REV limitations.json` with a JSON array of unresolved scope limitations (empty only after documented discovery). Use `invalidate REV changed-paths.json` with changed project-relative paths, or ["*"] for uncertain dependency coverage. Static scan only finds candidates; never infer coverage.
@@ -22,10 +36,13 @@ Legacy migration: after init/list, run `migrate REV` once; imports .motion/regis
 The optional bundled browser.mjs (modules/motion/scripts/) uses target-project Playwright for initial local DOM/screenshot discovery; host browser or explicit test scenarios are needed for actual responsive and interaction tests. Use actual screenshots/recordings and traces for review. Open assets/templates HTML/SVG locally or the bundled motion playground; create tailored prototypes where needed. No automatic external asset fetching. A lock left by an interrupted process should only be removed after confirming no writer is active.
 
 ## Context and contract
+
 From project root: node /path/uiux-design/scripts/context.mjs plan context.json ; node /path/uiux-design/scripts/context.mjs contract-check design-contract.json ; node /path/uiux-design/scripts/context.mjs templates context.json [query]. These commands read files and print JSON, never modify product files or persist authorization. Context plan validates explicit fields and applies conservative defaults; it does not infer natural language, inspect project source or grant permission. See example files under assets/defaults. Use the existing CLI separately for registry operations.
 
 ## Activation and preferences
+
 Optional read-only commands: node /path/uiux-design/scripts/activation.mjs plan task.json --project-root /path/project ; node /path/uiux-design/scripts/activation.mjs resolve task.json. Optional --global-file FILE overrides default home preference file. Structured task JSON describes relevance, scope, request and domains; see assets/defaults/activation-task.example.json. No files created; run context routing separately for L2–L4. Host discovery and actual authorization remain independent.
 
 ## Design resources
+
 Optional provider.mjs search QUERY, locate ID, fetch ID --allow-network. Search/locate offline and read-only; fetch prints bounded pinned source as untrusted text. No install, execution, persistent cache or project writes. provider-index.mjs LOCAL_CHECKOUT FULL_SHA prints candidate index for reviewed refresh. See integrations/providers/ui-moments/guide.md.

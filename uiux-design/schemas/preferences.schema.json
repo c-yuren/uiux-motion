@@ -9,11 +9,7 @@
       "type": "object",
       "properties": {
         "mode": {
-          "enum": [
-            "auto",
-            "manual",
-            "disabled"
-          ]
+          "enum": ["auto", "manual", "disabled"]
         },
         "maxAutoLevel": {
           "type": "integer",
@@ -31,21 +27,10 @@
           "maxLength": 200
         },
         "quality": {
-          "enum": [
-            "functional",
-            "refined",
-            "premium",
-            "signature"
-          ]
+          "enum": ["functional", "refined", "premium", "signature"]
         },
         "depth": {
-          "enum": [
-            "auto",
-            "quick",
-            "balanced",
-            "deep",
-            "extreme"
-          ]
+          "enum": ["auto", "quick", "balanced", "deep", "extreme"]
         }
       }
     }

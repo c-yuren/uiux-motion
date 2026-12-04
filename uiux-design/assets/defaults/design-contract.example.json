@@ -6,34 +6,22 @@
   "goal": "Refine sidebar",
   "context": {
     "schemaVersion": 1,
-    "productTypes": [
-      "tool"
-    ],
-    "platforms": [
-      "desktop"
-    ],
+    "productTypes": ["tool"],
+    "platforms": ["desktop"],
     "existing": "yes",
     "intent": "adjust",
     "scope": "local",
     "impact": "low",
     "authorization": "implementation-requested",
-    "domains": [
-      "motion"
-    ],
+    "domains": ["motion"],
     "taskId": "sidebar"
   },
   "scope": {
-    "inScope": [
-      "sidebar"
-    ],
-    "outOfScope": [
-      "navigation architecture"
-    ]
+    "inScope": ["sidebar"],
+    "outOfScope": ["navigation architecture"]
   },
   "baseline": "revision or screenshot ref",
-  "criteria": [
-    "keyboard remains functional"
-  ],
+  "criteria": ["keyboard remains functional"],
   "locks": [],
   "openIssues": [],
   "decisions": [
@@ -51,11 +39,7 @@
       "id": "sidebar"
     }
   ],
-  "states": [
-    "open",
-    "closed",
-    "interrupted"
-  ],
+  "states": ["open", "closed", "interrupted"],
   "responsive": [],
   "assets": [],
   "prototypes": [],

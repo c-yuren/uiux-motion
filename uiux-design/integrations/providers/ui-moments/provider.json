@@ -7,12 +7,7 @@
   "homepage": "https://guanmo-ai.github.io/ui-moments/",
   "licensePath": "LICENSE",
   "creditsPath": "CREDITS.md",
-  "groups": [
-    "original",
-    "loader",
-    "fluent",
-    "astryx"
-  ],
+  "groups": ["original", "loader", "fluent", "astryx"],
   "counts": {
     "original": 36,
     "loader": 18,
