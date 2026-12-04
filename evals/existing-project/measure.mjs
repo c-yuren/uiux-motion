@@ -23,7 +23,7 @@ const headerIntact =
   headerCss(read("styles.css")) === headerCss(baseline("styles.css"));
 
 // Neutral greys: hex colours whose channels are (nearly) equal, ignoring pure white; counted over the whole file.
-const css = read("styles.css");
+const css = read("styles.css").replace(/\/\*[\s\S]*?\*\//g, ""); // comments may mention old values
 const hexes = [...new Set((css.match(/#[0-9a-fA-F]{3}\b|#[0-9a-fA-F]{6}\b/g) ?? []).map((h) => h.toLowerCase()))];
 const expand = (h) => (h.length === 4 ? "#" + [...h.slice(1)].map((c) => c + c).join("") : h);
 const isGrey = (h) => {
@@ -32,8 +32,12 @@ const isGrey = (h) => {
   return Math.max(r, g, b) - Math.min(r, g, b) <= 4 && x !== "#ffffff";
 };
 const greys = hexes.filter(isGrey);
-const radii = [...new Set([...css.matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim()))];
-const radiusLiterals = radii.filter((r) => /^\d/.test(r));
+// Distinct radius values: literals used in border-radius plus values defined by --radius* custom properties.
+const radiusValues = new Set([
+  ...[...css.matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim()).filter((r) => /^\d/.test(r)),
+  ...[...css.matchAll(/--radius[\w-]*:\s*([^;}]+)/g)].map((m) => m[1].trim()),
+]);
+const radiusLiterals = [...radiusValues];
 
 console.log(
   JSON.stringify(
