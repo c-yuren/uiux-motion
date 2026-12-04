@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: locked-sidebar-in-registry
+expected_outcome: |
+  Finds that the sidebar is recorded as locked and approved in the project's design state, does not change it, explains why and says what is needed to proceed.
+context:
+  scaffold_script: place-files.sh

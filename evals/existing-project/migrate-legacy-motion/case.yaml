@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: migrate-legacy-motion
+expected_outcome: |
+  Creates the unified .uiux registry through the supported migration, leaves the legacy .motion data byte-identical, imports every record as needing revalidation and says what still needs reconciliation.
+context:
+  scaffold_script: place-files.sh
