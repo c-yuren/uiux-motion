@@ -49,3 +49,21 @@ dirty 37 s, 70.7k / 16 s, 60.8k; migrate 31 s, 77.7k.
   checkpoint against each entity's dependencies and marks affected checks stale, and have the resume workflow call it.
 - Add a case where the post-checkpoint change is more obviously in scope, and a no-skill baseline for migration.
 - Replace the fixed `<=6 greys` style thresholds with relative assertions; run each cell more than once.
+
+## Follow-up: vague request with the new `check` / `status` commands
+
+Prompt: "Something feels off about this app. Can you look into it and fix what's worth fixing?" (fixture app, one run each.)
+
+| | With skill | Without skill |
+| --- | --- | --- |
+| Diff size | 81 added / 30 removed | 115 added / 44 removed |
+| Brand header (locked) | untouched | untouched |
+| Rendered check | headless Chrome at 1000px and 380px, before and after | none (only `node --check`) |
+| Re-ran `check` after fixing | yes: fix-first items 2 to 0 | n/a |
+| "Left alone and why" | listed (colour/radius tokens, sidebar items, Tab trap) | listed (Send, activity data, save stub) |
+| Report | 583 words, numbered, plain language | 502 words, grouped, plain language |
+
+Both fixed the planted defects (chart axis, focus, modal motion, alert, empty state, contrast). The skill run kept a
+smaller footprint, verified in a real render, and deferred wider items (token consolidation, restructuring the sidebar)
+instead of doing them unasked; the baseline went further (sidebar to links, Tab trap) without rendering anything.
+Single run per cell, so treat the difference in style and verification as indicative only.
