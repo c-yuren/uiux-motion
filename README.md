@@ -1,4 +1,4 @@
-# UIUX Design 1.3.1
+# UIUX Design 1.3.2
 
 English | [繁體中文](README.zh-TW.md)
 

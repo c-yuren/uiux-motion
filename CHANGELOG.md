@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 — Existing-project behaviour
+- SKILL.md: add a "Load by task" table so each intent's workflow, audit and quality files are read first, and an "Existing work: minimum bar" section (project locks, smallest scope, verify in a real render, state unverified checks).
+- When a high-impact change cannot be confirmed, deliver isolated proposals under `.uiux/proposals/` and leave existing files untouched; mirrored in `workflows/existing/redesign.md` and `core/operations.md`.
+- Design contract guide: copy the example, valid `authorization` values, run `context.mjs contract-check` before handoff.
+- New `evals/existing-project/` fixture, five scenario cases and measurement script; results recorded there.
+
 ## 1.3.1 — Reliability and tooling
 - Reclaim write locks left by crashed processes (dead pid or older than 10 minutes) and explain live-lock conflicts; shared by the unified and legacy motion CLIs.
 - Normalize project-relative paths (`./`, backslashes, duplicate slashes) so `invalidate` no longer misses changed files; stored `sourceFiles`/`dependencies` are normalized too.
