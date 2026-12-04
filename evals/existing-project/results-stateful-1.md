@@ -67,3 +67,16 @@ Both fixed the planted defects (chart axis, focus, modal motion, alert, empty st
 smaller footprint, verified in a real render, and deferred wider items (token consolidation, restructuring the sidebar)
 instead of doing them unasked; the baseline went further (sidebar to links, Tab trap) without rendering anything.
 Single run per cell, so treat the difference in style and verification as indicative only.
+
+## Follow-up: process check after wiring `status`/`sync`/`check` into the workflows
+
+One run each with the updated skill; agents listed the skill files they opened and commands they ran.
+
+| Case | Files opened beyond SKILL.md | Commands | Outcome (verified in the project directory) |
+| --- | --- | --- | --- |
+| adjust-single-button-hover | existing/guide, existing/adjust, core/quality, modules/motion/guide and reference | status, check, check | one rule added to `styles.css`, 2 lines in 1 file; Send button and header untouched |
+| audit-readonly-whole-app | shared/audit, core/audit, quality, routing, operations, context-selection, existing/guide | status, check | `git status` clean; 18 numbered findings with where, why, fix and size; protected header named; unrun checks listed; asks which numbers to fix |
+| resume-after-handoff | shared/resume, existing/guide, existing/refine, quality, motion/guide | status, sync, status | `profile-form` and `brand-header` checks marked stale in the registry; D3 left as proposal; D2 implemented with reduced-motion handling |
+
+Compared with the earlier runs, adjust and audit now open their workflow files (previously SKILL.md only), and the resume
+run no longer misses the stale `profile-form` check that both earlier runs skipped. Single runs; indicative only.
