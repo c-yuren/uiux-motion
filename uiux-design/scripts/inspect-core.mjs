@@ -41,7 +41,18 @@ export function listFiles(root, limit = 3000) {
 }
 
 const wanted = (rel) => SOURCE.test(rel) || (/\.xml$/i.test(rel) && /(^|\/)res\/layout[^/]*\//.test(rel));
-const stripCssComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+const blank = (m) => m.replace(/[^\n]/g, " ");
+const COMPILED = /^\s*\/\/[#@]\s*sourceMappingURL=/m;
+/** Blank out comments (keeping line numbers) so documentation examples are not mistaken for UI code. */
+const stripComments = (file, text) => {
+  if (/\.(css|scss|less)$/i.test(file)) return text.replace(/\/\*[\s\S]*?\*\//g, blank);
+  if (/\.(html|vue|svelte|svg|xml)$/i.test(file)) return text.replace(/<!--[\s\S]*?-->/g, blank);
+  if (/\.(m?[jt]sx?|cjs|swift|kt|dart)$/i.test(file))
+    return text
+      .replace(/\/\*[\s\S]*?\*\//g, blank)
+      .replace(/(^|[^:"'`\w])\/\/[^\n]*/g, (m, a) => a + blank(m.slice(a.length)));
+  return text;
+};
 const hex = (h) => {
   h = h.toLowerCase();
   return h.length === 4 || h.length === 5 ? "#" + [...h.slice(1)].map((c) => c + c).join("") : h;
@@ -60,8 +71,7 @@ export function inspectFiles(inputs) {
     if (file) f.where.push({ file, line });
     found.set(id, f);
   };
-  const styleText = (x) => (/\.(css|scss|less)$/i.test(x.file) ? stripCssComments(x.text) : x.text);
-  const all = inputs.map((x) => ({ ...x, text: styleText(x) }));
+  const all = inputs.filter((x) => !COMPILED.test(x.text)).map((x) => ({ ...x, text: stripComments(x.file, x.text) }));
   const anyFocusStyle = all.some((x) =>
     /:focus(-visible|-within)?\b[^{]*\{[^}]*(outline\s*:\s*(?!none|0\b)|box-shadow\s*:\s*(?!none)|border(-color)?\s*:)/i.test(
       x.text,
@@ -116,7 +126,9 @@ export function inspectFiles(inputs) {
           n,
         );
       if (/\b(transition|animation)\b[^;{]*:/i.test(l) || /\b(transition|animation)\s*:/i.test(l)) {
-        if (!/\.(swift|kt|dart)$/i.test(file) && !isReactNative(text)) motionSeen = true;
+        const webLike =
+          /\.(css|scss|less|html|vue|svelte|svg)$/i.test(file) || /\b(transition|animation)\s*:\s*[`'"]/.test(l);
+        if (webLike && !/\.(swift|kt|dart)$/i.test(file) && !isReactNative(text)) motionSeen = true;
         const slow = [...l.matchAll(/(\d*\.?\d+)(ms|s)\b/g)].some((m) => ms(Number(m[1]), m[2]) >= 500);
         if (slow && !/infinite/i.test(l))
           add(
@@ -144,15 +156,15 @@ export function inspectFiles(inputs) {
           );
       }
       for (const m of l.matchAll(/#[0-9a-f]{8}\b|#[0-9a-f]{6}\b|#[0-9a-f]{3,4}\b/gi)) {
-        if (!/\.(css|scss|less|html|vue|svelte)$/i.test(file) || /--[\w-]+\s*:/.test(l)) continue;
+        if (!/\.(css|scss|less|html|vue|svelte)$/i.test(file) || /(--|[$@])[\w-]+\s*:/.test(l)) continue;
         const h = hex(m[0]).slice(0, 7);
         if (!colors.has(h)) colors.set(h, []);
         colors.get(h).push({ file, line: n });
       }
       const r = l.match(/\bborder-radius\s*:\s*([^;}]+)/i);
-      if (r && !/var\(/.test(r[1])) radii.add(r[1].trim());
+      if (r && !/var\(|^\s*[$@]/.test(r[1])) radii.add(r[1].trim());
       const s = l.match(/\bfont-size\s*:\s*([^;}]+)/i);
-      if (s && !/var\(/.test(s[1])) sizes.add(s[1].trim());
+      if (s && !/var\(|^\s*[$@]/.test(s[1])) sizes.add(s[1].trim());
       if (/\b(alert|confirm|prompt)\s*\(/.test(l) && /\.(m?[jt]sx?|vue|svelte|html)$/i.test(file))
         add(
           "native-dialog",

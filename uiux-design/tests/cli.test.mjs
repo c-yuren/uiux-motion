@@ -235,3 +235,21 @@ test("check covers Android layout XML and React Native, and ignores unrelated XM
     fs.rmSync(p.root, { recursive: true, force: true });
   }
 });
+
+test("check ignores comments, compiled output, generics and spread props", () => {
+  const p = project();
+  try {
+    const w = (f, t) => fs.writeFileSync(path.join(p.root, f), t);
+    w(
+      "doc.tsx",
+      "import { TextInput, Image } from 'react-native';\n/**\n * <TextInput />\n * <Image source={x} />\n */\n// <Image source={y} />\nconst r = React.useRef<TextInput>(null);\nconst a = <TextInput {...rest} />;\nconst b = <TextInput onChangeText={(t) => set(t)} />;\n",
+    );
+    w("built.js", "'use strict';\n<Image source={x} />\n//# sourceMappingURL=built.js.map\n");
+    const r = JSON.parse(p.run("check", "--json").stdout);
+    const lines = (id) => r.findings.find((f) => f.id === id)?.where.map((x) => `${x.file}:${x.line}`);
+    assert.deepEqual(lines("input-no-label"), ["doc.tsx:9"]);
+    assert.equal(lines("native-no-label"), undefined);
+  } finally {
+    fs.rmSync(p.root, { recursive: true, force: true });
+  }
+});

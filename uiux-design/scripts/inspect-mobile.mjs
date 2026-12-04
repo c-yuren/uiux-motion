@@ -3,6 +3,22 @@ import { contrastOnWhite } from "./inspect-extra.mjs";
 
 export const isReactNative = (text) => /from\s+['"]react-native['"]|require\(\s*['"]react-native['"]\s*\)/.test(text);
 const isAndroidLayout = (file) => /\.xml$/i.test(file) && /(^|\/)res\/layout[^/]*\//.test(file);
+/** Iterate JSX/HTML start tags named `names`; the end `>` is found outside {...} so arrow functions do not cut it short. */
+export function* tags(text, names) {
+  const start = new RegExp(`(?<![\\w.$])<(${names})(?=[\\s/>])`, "g");
+  for (let m; (m = start.exec(text));) {
+    let depth = 0,
+      i = m.index + m[0].length;
+    for (; i < text.length; i++) {
+      const c = text[i];
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && depth <= 0) break;
+    }
+    const attrs = text.slice(m.index + m[0].length, i);
+    yield { name: m[1], attrs, index: m.index, spread: /\{\s*\.\.\./.test(attrs) };
+  }
+}
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 const attr = (attrs, name) => attrs.match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`))?.[1];
 const hexFull = (h) =>
@@ -112,22 +128,21 @@ export function mobileRules(files, add) {
       if (/\b(Animated\.(timing|spring|loop|sequence)|LayoutAnimation|react-native-reanimated)\b/.test(text))
         rnMotion ??= file;
       if (/isReduceMotionEnabled|useReducedMotion|ReduceMotion/.test(text)) rnReduced = true;
-      for (const m of text.matchAll(/<(Image|ImageBackground|FastImage)\b([^>]*?)\/?>/gs))
+      for (const t of tags(text, "Image|ImageBackground|FastImage"))
         if (
+          !t.spread &&
           !/accessibilityLabel|alt=|aria-label|accessible=\{false\}|accessibilityElementsHidden|importantForAccessibility=["']no/.test(
-            m[2],
+            t.attrs,
           )
         )
           add(
             "native-no-label",
             LABEL("Add accessibilityLabel (or alt), or accessible={false} if decorative."),
             file,
-            lineOf(text, m.index),
+            lineOf(text, t.index),
           );
-      for (const m of text.matchAll(
-        /<(TouchableOpacity|TouchableHighlight|TouchableWithoutFeedback|Pressable)\b([^>]*?)>/gs,
-      ))
-        if (!/accessibilityRole|\brole=/.test(m[2]))
+      for (const t of tags(text, "TouchableOpacity|TouchableHighlight|TouchableWithoutFeedback|Pressable"))
+        if (!t.spread && !/accessibilityRole|\brole=/.test(t.attrs))
           add(
             "rn-no-role",
             {
@@ -137,15 +152,18 @@ export function mobileRules(files, add) {
               fix: 'Add accessibilityRole="button" (or "link") and an accessibilityLabel when there is no text.',
             },
             file,
-            lineOf(text, m.index),
+            lineOf(text, t.index),
           );
-      for (const m of text.matchAll(/<TextInput\b([^>]*?)\/?>/gs))
-        if (!/accessibilityLabel|aria-label|accessibilityLabelledBy|aria-labelledby/.test(m[1]))
+      for (const t of tags(text, "TextInput"))
+        if (
+          !t.spread &&
+          !/accessibilityLabel|aria-label|accessibilityLabelledBy|aria-labelledby|\blabel=/.test(t.attrs)
+        )
           add(
             "input-no-label",
             NOLABEL("Add accessibilityLabel (a placeholder alone is not read as a label)."),
             file,
-            lineOf(text, m.index),
+            lineOf(text, t.index),
           );
       for (const m of text.matchAll(/\bfontSize\s*:\s*(\d+(?:\.\d+)?)/g))
         if (Number(m[1]) < 12) add("small-text", SMALL(""), file, lineOf(text, m.index));

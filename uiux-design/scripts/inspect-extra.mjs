@@ -1,3 +1,4 @@
+import { tags } from "./inspect-mobile.mjs";
 // Additional deterministic checks: contrast, labels and icon-only buttons on the web, plus mobile/desktop toolkits.
 // Each rule only reports a candidate; a human or a real render decides whether it is a problem.
 
@@ -117,14 +118,15 @@ export function extraRules(files, add) {
             lineOf(text, m.index),
           );
       if (/\.(html|vue|svelte|tsx|jsx)$/i.test(file)) {
-        for (const m of text.matchAll(/<input\b([^>]*)>/gi)) {
-          const attrs = m[1];
+        for (const t of tags(text, "input")) {
+          const attrs = t.attrs;
           if (
+            t.spread ||
             /type=["']?(hidden|submit|button|reset|image)\b/i.test(attrs) ||
             /aria-label(ledby)?=|\btitle=/i.test(attrs)
           )
             continue;
-          const before = text.slice(Math.max(0, m.index - 300), m.index);
+          const before = text.slice(Math.max(0, t.index - 300), t.index);
           const wrapped = before.lastIndexOf("<label") > before.lastIndexOf("</label");
           const id = attrs.match(/\bid=["']([^"']+)["']/)?.[1];
           const forLabel = id && new RegExp(`(for|htmlFor)=["']${id}["']`).test(text);
@@ -138,7 +140,7 @@ export function extraRules(files, add) {
                 fix: "Add a visible <label for=...> (or wrap the input), or an aria-label if the design has no visible text.",
               },
               file,
-              lineOf(text, m.index),
+              lineOf(text, t.index),
             );
         }
         for (const m of text.matchAll(
