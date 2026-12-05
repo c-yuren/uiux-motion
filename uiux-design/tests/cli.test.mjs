@@ -270,3 +270,27 @@ test("check flags padding that crowds a corner radius", () => {
     fs.rmSync(p.root, { recursive: true, force: true });
   }
 });
+
+test("check flags nested radii that are not concentric", () => {
+  const p = project();
+  try {
+    fs.writeFileSync(
+      path.join(p.root, "a.css"),
+      ".card { border-radius: 16px; padding: 8px; border: 1px solid #ccc; }\n.pinched { border-radius: 16px; }\n.good { border-radius: 7px; }\n.card2 { border-radius: 24px; padding: 2px; }\n.sq { border-radius: 0; }\n.big { border-radius: 24px; padding: 40px; }\n.tiny { border-radius: 0; }\n",
+    );
+    fs.writeFileSync(
+      path.join(p.root, "a.html"),
+      '<div class="card">\n<div class="pinched">a</div>\n<div class="good">b</div>\n</div>\n<div class="card2">\n<div class="sq">c</div>\n</div>\n<div class="big"><span class="tiny">d</span></div>\n<img src="x.png" alt="">',
+    );
+    const f = JSON.parse(p.run("check", "--json").stdout).findings.find((x) => x.id === "nested-radius");
+    assert.deepEqual(
+      f.where.map((w) => w.line),
+      [2, 6],
+    );
+    assert.match(f.where[0].note, /\.pinched radius 16px inside \.card radius 16px with 9px gap: use about 7px/);
+    assert.match(f.where[1].note, /square corners/);
+    assert.match(p.run("check").stdout, /\(\.pinched radius 16px/);
+  } finally {
+    fs.rmSync(p.root, { recursive: true, force: true });
+  }
+});

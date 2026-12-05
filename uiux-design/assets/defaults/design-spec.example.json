@@ -7,18 +7,53 @@
     "contract": null,
     "note": "Neutral starting values. Replace with the project's own tokens; do not ship these as a design."
   },
-  "approval": { "status": "pending", "by": null, "at": null, "quote": null },
+  "approval": {
+    "status": "pending",
+    "by": null,
+    "at": null,
+    "quote": null
+  },
   "color": {
-    "color.surface": { "light": "#f6f5f1", "dark": "#121212" },
-    "color.raised": { "light": "#ffffff", "dark": "#1c1c1c" },
-    "color.text": { "light": "#161616", "dark": "#f2f1ed" },
-    "color.muted": { "light": "#5c5c57", "dark": "#a8a8a2" },
-    "color.line": { "light": "#d6d4cc", "dark": "#3a3a37" },
-    "color.accent": { "light": "#b4351c", "dark": "#ff8a6b" },
-    "color.on-accent": { "light": "#ffffff", "dark": "#121212" },
-    "color.danger": { "light": "#a31515", "dark": "#ff8f8f" },
-    "color.disabled": { "light": "#e9e7e0", "dark": "#262624" },
-    "color.on-disabled": { "light": "#6b6b66", "dark": "#8f8f89" }
+    "color.surface": {
+      "light": "#f6f5f1",
+      "dark": "#121212"
+    },
+    "color.raised": {
+      "light": "#ffffff",
+      "dark": "#1c1c1c"
+    },
+    "color.text": {
+      "light": "#161616",
+      "dark": "#f2f1ed"
+    },
+    "color.muted": {
+      "light": "#5c5c57",
+      "dark": "#a8a8a2"
+    },
+    "color.line": {
+      "light": "#d6d4cc",
+      "dark": "#3a3a37"
+    },
+    "color.accent": {
+      "light": "#b4351c",
+      "dark": "#ff8a6b"
+    },
+    "color.on-accent": {
+      "light": "#ffffff",
+      "dark": "#121212"
+    },
+    "color.danger": {
+      "light": "#a31515",
+      "dark": "#ff8f8f"
+    },
+    "color.disabled": {
+      "light": "#e9e7e0",
+      "dark": "#262624"
+    },
+    "color.on-disabled": {
+      "light": "#6b6b66",
+      "dark": "#8f8f89"
+    }
   },
   "type": {
     "families": {
@@ -26,20 +61,62 @@
       "mono": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
     },
     "scale": [
-      { "token": "type.display", "size": 40, "lineHeight": 44, "weight": 600, "tracking": -0.02, "family": "sans" },
-      { "token": "type.title", "size": 24, "lineHeight": 30, "weight": 600, "tracking": -0.01, "family": "sans" },
-      { "token": "type.body", "size": 16, "lineHeight": 24, "weight": 400, "tracking": 0, "family": "sans" },
-      { "token": "type.label", "size": 13, "lineHeight": 18, "weight": 500, "tracking": 0.02, "family": "sans" }
+      {
+        "token": "type.display",
+        "size": 40,
+        "lineHeight": 44,
+        "weight": 600,
+        "tracking": -0.02,
+        "family": "sans"
+      },
+      {
+        "token": "type.title",
+        "size": 24,
+        "lineHeight": 30,
+        "weight": 600,
+        "tracking": -0.01,
+        "family": "sans"
+      },
+      {
+        "token": "type.body",
+        "size": 16,
+        "lineHeight": 24,
+        "weight": 400,
+        "tracking": 0,
+        "family": "sans"
+      },
+      {
+        "token": "type.label",
+        "size": 13,
+        "lineHeight": 18,
+        "weight": 500,
+        "tracking": 0.02,
+        "family": "sans"
+      }
     ]
   },
-  "space": { "space.1": 4, "space.2": 8, "space.3": 12, "space.4": 16, "space.6": 24, "space.8": 32 },
-  "radius": { "radius.sm": 2, "radius.md": 4 },
+  "space": {
+    "space.1": 4,
+    "space.2": 8,
+    "space.3": 12,
+    "space.4": 16,
+    "space.6": 24,
+    "space.8": 32
+  },
+  "radius": {
+    "radius.sm": 2,
+    "radius.md": 4
+  },
   "motion": {
     "duration.fast": "120ms",
     "duration.base": "200ms",
     "ease.out": "cubic-bezier(0.2, 0, 0, 1)"
   },
-  "breakpoints": { "sm": 480, "md": 768, "lg": 1200 },
+  "breakpoints": {
+    "sm": 480,
+    "md": 768,
+    "lg": 1200
+  },
   "components": [
     {
       "id": "button-primary",
@@ -55,16 +132,28 @@
           "height": "40px",
           "transition": "background {duration.fast} {ease.out}"
         },
-        "hover": { "background": "{color.text}", "border": "1px solid {color.text}" },
-        "active": { "transform": "translateY(1px)" },
-        "focus": { "outline": "2px solid {color.text}", "outline-offset": "2px" },
+        "hover": {
+          "background": "{color.text}",
+          "border": "1px solid {color.text}"
+        },
+        "active": {
+          "transform": "translateY(1px)"
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
         "disabled": {
           "background": "{color.disabled}",
           "color": "{color.on-disabled}",
           "border": "1px solid {color.line}"
         },
-        "loading": { "opacity": "0.7" },
-        "error": { "na": "Buttons report errors in the field or toast that caused them." }
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "na": "Buttons report errors in the field or toast that caused them."
+        }
       }
     },
     {
@@ -80,12 +169,26 @@
           "padding": "0 {space.3}",
           "height": "40px"
         },
-        "hover": { "border": "1px solid {color.muted}" },
-        "active": { "na": "Text fields have no pressed state; focus covers typing." },
-        "focus": { "outline": "2px solid {color.text}", "outline-offset": "1px" },
-        "disabled": { "background": "{color.disabled}", "color": "{color.on-disabled}" },
-        "loading": { "opacity": "0.7" },
-        "error": { "border": "1px solid {color.danger}" }
+        "hover": {
+          "border": "1px solid {color.muted}"
+        },
+        "active": {
+          "na": "Text fields have no pressed state; focus covers typing."
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "1px"
+        },
+        "disabled": {
+          "background": "{color.disabled}",
+          "color": "{color.on-disabled}"
+        },
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
       }
     },
     {
@@ -100,13 +203,28 @@
           "border-radius": "{radius.md}",
           "padding": "{space.4}"
         },
-        "hover": { "border": "1px solid {color.muted}" },
-        "active": { "na": "Cards are not pressable in this example." },
-        "focus": { "outline": "2px solid {color.text}", "outline-offset": "2px" },
-        "disabled": { "color": "{color.on-disabled}", "background": "{color.disabled}" },
-        "loading": { "opacity": "0.6" },
-        "error": { "border": "1px solid {color.danger}" }
-      }
+        "hover": {
+          "border": "1px solid {color.muted}"
+        },
+        "active": {
+          "na": "Cards are not pressable in this example."
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
+        "disabled": {
+          "color": "{color.on-disabled}",
+          "background": "{color.disabled}"
+        },
+        "loading": {
+          "opacity": "0.6"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
+      },
+      "contains": ["button-primary"]
     },
     {
       "id": "toast-info",
@@ -119,12 +237,25 @@
           "border-radius": "{radius.sm}",
           "padding": "{space.3} {space.4}"
         },
-        "hover": { "na": "Toasts do not react to hover." },
-        "active": { "na": "Toasts are not pressable." },
-        "focus": { "na": "Toasts do not take focus; they are announced politely." },
-        "disabled": { "na": "A toast is either shown or not." },
-        "loading": { "na": "Use a button or field loading state instead." },
-        "error": { "background": "{color.danger}", "color": "{color.surface}" }
+        "hover": {
+          "na": "Toasts do not react to hover."
+        },
+        "active": {
+          "na": "Toasts are not pressable."
+        },
+        "focus": {
+          "na": "Toasts do not take focus; they are announced politely."
+        },
+        "disabled": {
+          "na": "A toast is either shown or not."
+        },
+        "loading": {
+          "na": "Use a button or field loading state instead."
+        },
+        "error": {
+          "background": "{color.danger}",
+          "color": "{color.surface}"
+        }
       }
     },
     {
@@ -139,13 +270,27 @@
           "border-radius": "{radius.md}",
           "padding": "{space.6}"
         },
-        "hover": { "na": "Dialogs do not react to hover." },
-        "active": { "na": "Dialogs are not pressable." },
-        "focus": { "outline": "2px solid {color.text}", "outline-offset": "2px" },
-        "disabled": { "na": "A dialog is either open or closed." },
-        "loading": { "opacity": "0.7" },
-        "error": { "border": "1px solid {color.danger}" }
-      }
+        "hover": {
+          "na": "Dialogs do not react to hover."
+        },
+        "active": {
+          "na": "Dialogs are not pressable."
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
+        "disabled": {
+          "na": "A dialog is either open or closed."
+        },
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
+      },
+      "contains": ["button-primary"]
     },
     {
       "id": "dropdown-menu",
@@ -160,12 +305,26 @@
           "padding": "0 {space.3}",
           "height": "40px"
         },
-        "hover": { "border": "1px solid {color.muted}" },
-        "active": { "background": "{color.surface}" },
-        "focus": { "outline": "2px solid {color.text}", "outline-offset": "2px" },
-        "disabled": { "background": "{color.disabled}", "color": "{color.on-disabled}" },
-        "loading": { "opacity": "0.7" },
-        "error": { "border": "1px solid {color.danger}" }
+        "hover": {
+          "border": "1px solid {color.muted}"
+        },
+        "active": {
+          "background": "{color.surface}"
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
+        "disabled": {
+          "background": "{color.disabled}",
+          "color": "{color.on-disabled}"
+        },
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
       }
     }
   ]

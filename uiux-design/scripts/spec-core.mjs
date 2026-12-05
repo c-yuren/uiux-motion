@@ -1,5 +1,5 @@
 import { geometryModel, geometryHtml } from "./spec-geometry.mjs";
-import { crowdedPadding } from "./geometry-core.mjs";
+import { crowdedPadding, nestedRadius, minPadding, borderWidth, firstRadius } from "./geometry-core.mjs";
 // Design spec sheet: one JSON is the source of truth, the single-file HTML is generated from it.
 // Pure functions only (no file or network access) so they are easy to test.
 
@@ -151,6 +151,31 @@ export function validate(spec) {
             err(`${where}.${s}.${prop}: unsafe value`);
         }
       }
+    }
+  }
+  const byId = new Map(comps.map((c) => [c.id, c]));
+  const num = (v) =>
+    typeof v === "string" ? v.replace(REF, (_, t) => `${spec.space?.[t] ?? spec.radius?.[t] ?? NaN}px`) : v;
+  for (const c of comps) {
+    if (c.contains === undefined) continue;
+    if (!Array.isArray(c.contains) || !c.contains.every((id) => byId.has(id))) {
+      err(`component ${c.id}: contains must list existing component ids`);
+      continue;
+    }
+    const d = c.states?.default ?? {};
+    const outer = firstRadius(num(d["border-radius"])),
+      pad = minPadding(num(d.padding ?? "")),
+      gap = pad + borderWidth(num(d.border));
+    for (const id of c.contains) {
+      const k = byId.get(id).states?.default ?? {};
+      const innerRaw = firstRadius(num(k["border-radius"]));
+      const hit = nestedRadius({ outer, gap, inner: Number.isNaN(innerRaw) ? 0 : innerRaw });
+      if (hit && !Number.isNaN(gap))
+        warnings.push(
+          hit.kind === "pinched"
+            ? `component ${c.id} contains ${id}: inner radius ${innerRaw}px is not concentric with outer ${outer}px and ${gap}px gap (use about ${hit.expected}px)`
+            : `component ${c.id} contains ${id}: square corners with only ${gap}px gap inside a ${outer}px radius`,
+        );
     }
   }
   for (const k of ["openQuestions", "locked", "unsupportedByThisSheet"])

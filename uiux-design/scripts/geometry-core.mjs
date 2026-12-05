@@ -26,3 +26,32 @@ export function crowdedPadding({ radius, padding, height }) {
   const min = Math.ceil(effective * 0.75);
   return inline < min ? { effective, inline, min } : null;
 }
+
+/** Corner of a rounded child inside a rounded parent: the child should be concentric (outer radius minus the gap). */
+export function nestedRadius({ outer, gap, inner }) {
+  if (![outer, gap, inner].every(Number.isFinite) || outer <= 0 || inner < 0) return null;
+  const expected = Math.max(outer - gap, 0);
+  if (inner > expected + 2) return { kind: "pinched", expected };
+  if (inner === 0 && gap < outer * 0.29) return { kind: "pokes", expected };
+  return null;
+}
+
+/** Smallest of the four sides of a padding shorthand, in px (NaN if not numeric). */
+export const minPadding = (value) => {
+  const n = String(value).trim().split(/\s+/).map(px);
+  if (!n.length || n.length > 4 || n.some(Number.isNaN)) return NaN;
+  const [t, r = t, b = t, l = r] = n;
+  return Math.min(t, r, b, l);
+};
+export const borderWidth = (border, width) => {
+  const w = width ?? /^\s*(\d*\.?\d+)px\b/.exec(border ?? "")?.[1] ?? "0";
+  const v = px(w);
+  return Number.isNaN(v) ? 0 : v;
+};
+export const firstRadius = (value) => {
+  const first = String(value ?? "")
+    .trim()
+    .split(/[\s/]+/)[0];
+  const v = px(first);
+  return first === "" || Number.isNaN(v) || v >= 999 ? NaN : v;
+};

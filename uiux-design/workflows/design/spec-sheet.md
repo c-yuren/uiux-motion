@@ -24,5 +24,5 @@ A reviewable, single-file specification a person can open by double-click and an
 
 1. Read the project's real tokens and components (see [existing awareness](../existing/guide.md)); seed `spec.json` from them. Never ship the neutral example values as if they were the project's design.
 2. Check the sheet in a browser when one is available: states render, live instances respond, light and dark both read well, nothing overflows at the narrow breakpoint. Say which of these you did not check.
-3. Read [geometry](../../modules/visual/geometry.md) for radius against padding, icons and nesting; `validate` warns when a component's side padding crowds its radius.
+3. Read [geometry](../../modules/visual/geometry.md) for radius against padding, icons and nesting; `validate` warns when a component's side padding crowds its radius, and, for components that list `contains: [ids]`, when a child's radius is not concentric with its parent's (outer radius minus padding and border).
 4. Keep the JSON honest: n/a reasons must be true, contrast failures stay visible (the validator warns, it does not hide them).

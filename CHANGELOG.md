@@ -9,6 +9,7 @@
 - Design spec sheet: `scripts/spec.mjs` (init, validate, build, check, approve) generates a self-contained single-file HTML spec from one JSON (colour, type, space, radius, motion, full seven-state component matrix with live instances, contrast table, grid and spec-inspection overlays, light/dark, breakpoints) with the JSON embedded as the machine-readable contract and a pending-approval gate; `workflows/design/spec-sheet.md` defines the fixed rules and the changeable defaults.
 - New `modules/visual/geometry.md` (radius against padding, icons and labels, concentric nested radii, rings, platform notes); `check` flags padding that crowds a corner radius and spec validation warns on the same.
 - Spec sheet has a "Shape and radius" section (radius against side padding with a counter-example, icon-only proportion, concentric nested radii), generated from the tokens and re-verified by `check`.
+- Nested radius checks: `check` flags rounded children whose radius is not the parent's radius minus gap (or square corners that poke at a tight gap) using HTML plus simple CSS rules, with the measured numbers in the report; spec components can list `contains` and `validate` warns the same way.
 - Existing-work guidance now starts with a four-step quick path (look, tell, change, prove) and a fixed plain-language report order.
 
 ## 1.3.2 — Existing-project behaviour

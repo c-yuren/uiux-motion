@@ -197,5 +197,25 @@ test("shape section is derived from tokens and verified by check", () => {
   assert.match(checkHtml(nest).errors.join("\n"), /Nested radius figures differ/);
   const s = example();
   s.components = s.components.filter((c) => c.type !== "button");
+  for (const c of s.components) delete c.contains;
   assert.doesNotMatch(build(s), /Radius against side padding/);
+});
+
+test("spec validation checks nested radii through `contains`", () => {
+  const s = example();
+  s.radius["radius.lg"] = 16;
+  const modal = s.components.find((c) => c.id === "modal-confirm");
+  modal.states.default["border-radius"] = "{radius.lg}";
+  modal.states.default.padding = "{space.2}";
+  const btn = s.components.find((c) => c.id === "button-primary");
+  btn.states.default["border-radius"] = "{radius.lg}";
+  modal.contains = ["button-primary"];
+  assert.match(
+    validate(s).warnings.join("\n"),
+    /modal-confirm contains button-primary: inner radius 16px is not concentric with outer 16px and 9px gap \(use about 7px\)/,
+  );
+  btn.states.default["border-radius"] = "{radius.sm}";
+  assert.doesNotMatch(validate(s).warnings.join("\n"), /not concentric/);
+  modal.contains = ["nope"];
+  assert.match(validate(s).errors.join("\n"), /contains must list existing component ids/);
 });

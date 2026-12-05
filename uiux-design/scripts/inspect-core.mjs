@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { normalizePath } from "./core.mjs";
 import { extraRules } from "./inspect-extra.mjs";
 import { mobileRules, isReactNative } from "./inspect-mobile.mjs";
+import { nestingRules } from "./inspect-nesting.mjs";
 
 export const EXCLUDED = new Set([
   "node_modules",
@@ -66,9 +67,9 @@ const ms = (n, unit) => (unit === "s" ? n * 1000 : n);
 /** Static, deterministic checks over a set of {file, text}. Returns plain-language findings. */
 export function inspectFiles(inputs) {
   const found = new Map();
-  const add = (id, base, file, line) => {
+  const add = (id, base, file, line, note) => {
     const f = found.get(id) ?? { id, ...base, where: [] };
-    if (file) f.where.push({ file, line });
+    if (file) f.where.push(note ? { file, line, note } : { file, line });
     found.set(id, f);
   };
   const all = inputs.filter((x) => !COMPILED.test(x.text)).map((x) => ({ ...x, text: stripComments(x.file, x.text) }));
@@ -229,6 +230,7 @@ export function inspectFiles(inputs) {
   }
   extraRules(all, add);
   mobileRules(all, add);
+  nestingRules(all, add);
   if (motionSeen && !reducedSeen)
     add("no-reduced-motion", {
       severity: "fix-first",
@@ -329,7 +331,7 @@ export function protectedEntities(registry) {
     .map((e) => ({ id: e.id, protection: e.protection, files: e.sourceFiles ?? [] }));
 }
 
-const place = (w) => `${w.file}${w.line ? ":" + w.line : ""}`;
+const place = (w) => `${w.file}${w.line ? ":" + w.line : ""}${w.note ? " (" + w.note + ")" : ""}`;
 const HEAD = { "fix-first": "Fix first", "worth-fixing": "Worth fixing", "nice-to-have": "Nice to have" };
 
 export function renderCheck({ scanned, truncated, findings, guards, notes, changes }) {
