@@ -35,6 +35,15 @@ Description with the information-hierarchy sentence (current, 5 runs per query, 
 
 A first pass of this run was discarded: a synced copy of the skill was installed in the host's skills directory and trigger rates collapsed (validation 0/20, several main queries 0/5), exactly the duplicate-copy distortion described above. It recovered once that copy was moved aside. Also, do not start a second evaluation loop while one is running: the two loops overlap and overwrite each other's output files.
 
+Second fresh set, `description-triggers-fresh-2.json` (16 queries written after the change above and not used to tune anything; 5 runs each, one copy of the skill visible):
+
+| Description                          | Should-trigger (8) | Triggers over 40 runs | Should-not (8) | Triggers over 40 runs |
+| ------------------------------------ | ------------------ | --------------------- | -------------- | --------------------- |
+| Current (with information hierarchy) | 7/8 queries pass   | 35                    | 8/8 pass       | 0                     |
+| Previous (without that sentence)     | 6/8 queries pass   | 32                    | 8/8 pass       | 0                     |
+
+The hierarchy sentence helped: the customer report email query went from 2/5 to 5/5. The shared miss is a request to restyle a 10-slide investor deck (0/5 under both descriptions). Slide decks are covered by the description only as "visual presentation in documents or slides", and in a host that also offers a presentation-file skill the agent may route such requests there instead, so this miss may reflect skill competition rather than a wording gap. Not changed; decide after checking the query in a host with no other presentation skill. No false triggers on the backend queries.
+
 Two validation queries are borderline and swing between runs with the same description (the modal focus and reduced-motion audit query triggered 2/3, 0/3, 1/5 and 3/5 across runs; the 40-column table query 2/3, 0/3, 4/5 and 4/5). Compare descriptions with at least 5 runs per query, and read a single 0/3 on a borderline query as noise until a second run agrees. Every should-not-trigger query stayed at 0 triggers in all runs.
 
 The current description was tuned after seeing which validation queries were borderline. It states the categories generally (accessibility and motion handling of dialogs, menus and forms; reorganizing dense or wide data and layouts) without reusing query wording, but the validation set is no longer fully unseen: treat its 8/8 as optimistic and collect fresh queries before the next change.

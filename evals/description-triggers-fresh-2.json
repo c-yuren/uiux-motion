@@ -1,0 +1,66 @@
+[
+  {
+    "query": "the weekly report email we send to customers is a wall of numbers. help me decide what goes at the top, what to push down, and how to lay it out so people read the first screen and get the point",
+    "should_trigger": true
+  },
+  {
+    "query": "the bottom sheet in our Flutter app snaps open abruptly. make it feel smooth, and make sure it behaves for people who have animations turned off in system settings",
+    "should_trigger": true
+  },
+  {
+    "query": "我們後台的色彩很亂，光是藍色就有十幾種，字級也到處不一樣，幫我整理成一套統一的色票和字級規則",
+    "should_trigger": true
+  },
+  {
+    "query": "on our checkout form the validation errors only show up as small red text under the field. rework how errors are presented so keyboard and screen reader users can find and fix them quickly",
+    "should_trigger": true
+  },
+  {
+    "query": "the admin orders table has 18 columns and is useless on a phone. figure out what to show, what to hide and how people drill into a row",
+    "should_trigger": true
+  },
+  {
+    "query": "we're adding a file manager list view. design the loading, empty and failed-to-load states so it never feels broken or blank",
+    "should_trigger": true
+  },
+  {
+    "query": "the icons in our settings menu look mismatched, some thin some bold, some rounded and some sharp. help me make them consistent",
+    "should_trigger": true
+  },
+  {
+    "query": "my 10-slide investor deck looks like a default template. rework the typography, spacing and visual hierarchy so it looks deliberate",
+    "should_trigger": true
+  },
+  {
+    "query": "fix this TypeScript error in my React component: Property 'id' does not exist on type 'never' when I map over the API response",
+    "should_trigger": false
+  },
+  {
+    "query": "write a Postgres migration that adds a nullable column to the orders table and backfills it in batches without locking",
+    "should_trigger": false
+  },
+  {
+    "query": "our Redis cache keeps returning stale values for a few minutes after each deploy. help me work out why and how to invalidate properly",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a GitHub Actions workflow that runs eslint and jest on every pull request and caches node_modules",
+    "should_trigger": false
+  },
+  {
+    "query": "write a Python script that merges 200 CSV files, dedupes rows by email address and writes a single parquet file",
+    "should_trigger": false
+  },
+  {
+    "query": "this SQL query joining orders and order_items takes 8 seconds on 2M rows. suggest indexes and a rewrite",
+    "should_trigger": false
+  },
+  {
+    "query": "implement JWT refresh token rotation in our Express API, including reuse detection",
+    "should_trigger": false
+  },
+  {
+    "query": "what's the time complexity of this recursive fibonacci, and can you memoize it in Python",
+    "should_trigger": false
+  }
+]
