@@ -1,4 +1,4 @@
-# UIUX Design 1.3.2
+# UIUX Design 1.4.0
 
 [English](README.md) | 繁體中文
 
@@ -40,6 +40,18 @@ node /path/to/uiux-design/scripts/uiux.mjs report
 ```
 
 遷移不會破壞原資料，並會把舊證據標記為需重新驗證。更多資料：[架構](docs/architecture.md)、[Skill](uiux-design/SKILL.md)、[工具](uiux-design/core/tooling.md)、[驗收](docs/unified-acceptance.md)。
+
+## 既有專案與規格書
+
+改善既有專案時可用的唯讀輔助指令（文字輸出，加 `--json` 供機器讀取）：
+
+```sh
+node /path/to/uiux-design/scripts/uiux.mjs check     # 依優先順序列出可能的設計與體驗問題，附檔案與行號
+node /path/to/uiux-design/scripts/uiux.mjs status    # 上次儲存設計狀態之後有哪些檔案變動、影響哪些已存檢查
+node /path/to/uiux-design/scripts/uiux.mjs sync      # 把這些檢查標為過期（只寫入 .uiux/registry.json）
+```
+
+`check` 是靜態掃描（網頁、Swift、Kotlin、Dart、Android 版面 XML、React Native），列出的是候選項目，不代表涵蓋全部。若要在開發前先取得可審查的設計規格，skill 可以產生單一 HTML 規格書（所有元件狀態、淺深色、設計變數、對比度、網格與規格標註），內嵌機器可讀 JSON，並設有待核准的閘門：`node /path/to/uiux-design/scripts/spec.mjs init|validate|build|check|approve`。已建好的範例在 [`uiux-design/assets/examples/design-spec.example.html`](uiux-design/assets/examples/design-spec.example.html)；規則見 [spec-sheet.md](uiux-design/workflows/design/spec-sheet.md)。
 
 ## 開發
 

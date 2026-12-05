@@ -1,7 +1,7 @@
 ---
 name: uiux-design
 license: Apache-2.0
-description: Use this skill for any front-end or visual design work on user-facing products: building, redesigning, polishing or auditing interfaces, layouts, typography, color, icons, charts and information graphics, animation and motion, gestures, interaction feedback, keyboard/focus behavior, and error or loading states. Also use it for design-system work such as consolidating design tokens and type scales, unifying inconsistent styles across components, and keeping brand consistency. Also applies to exploring alternative visual directions, adapting templates, and visual presentation in documents or slides. Skip it for backend, data-processing, testing, tooling, or pure-logic code with no visual or UX impact.
+description: Use this skill for any front-end or visual design work on user-facing products: building, redesigning, polishing or auditing interfaces, layouts, typography, color, icons, charts and information graphics, animation and motion, gestures, interaction feedback, keyboard/focus behavior, and error or loading states. Also use it for design-system work such as consolidating design tokens and type scales, unifying inconsistent styles across components, and keeping brand consistency. Also applies to exploring alternative visual directions, adapting templates, producing a reviewable design spec sheet or handoff, and visual presentation in documents or slides. Skip it for backend, data-processing, testing, tooling, or pure-logic code with no visual or UX impact.
 ---
 
 # UIUX Design

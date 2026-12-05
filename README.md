@@ -1,4 +1,4 @@
-# UIUX Design 1.3.2
+# UIUX Design 1.4.0
 
 English | [繁體中文](README.zh-TW.md)
 
@@ -40,6 +40,18 @@ node /path/to/uiux-design/scripts/uiux.mjs report
 ```
 
 Migration is non-destructive and marks old evidence for revalidation. More: [architecture](docs/architecture.md), [skill](uiux-design/SKILL.md), [tooling](uiux-design/core/tooling.md), [acceptance](docs/unified-acceptance.md).
+
+## Existing projects and spec sheets
+
+Read-only helpers for improving something that already exists (text output, `--json` for machines):
+
+```sh
+node /path/to/uiux-design/scripts/uiux.mjs check     # prioritised, plain-language list of likely design/UX problems with file:line
+node /path/to/uiux-design/scripts/uiux.mjs status    # what changed since the last saved design state, and which saved checks that affects
+node /path/to/uiux-design/scripts/uiux.mjs sync      # mark those checks stale (writes .uiux/registry.json only)
+```
+
+`check` is a static scan (web, Swift, Kotlin, Dart, Android layout XML, React Native); it lists candidates, not coverage. To get a reviewable design spec before any implementation, the skill can generate a single-file HTML sheet (all component states, light and dark, tokens, contrast, grid and spec overlays) with the machine-readable JSON embedded and a pending-approval gate: `node /path/to/uiux-design/scripts/spec.mjs init|validate|build|check|approve`. A built example is in [`uiux-design/assets/examples/design-spec.example.html`](uiux-design/assets/examples/design-spec.example.html); rules are in [spec-sheet.md](uiux-design/workflows/design/spec-sheet.md).
 
 ## Development
 

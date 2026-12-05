@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 — Existing-project workflow, spec sheet and geometry
 
 - Added `uiux.mjs check` (plain-language prioritised static review of an existing project), `status` (what changed since the last saved design state and which checks it affects) and `sync` (mark those checks stale).
 - `check` also flags very light text, unlabelled form fields and icon-only buttons, and has first rules for Swift, Kotlin, Dart, Android layout XML (res/layout*) and React Native sources.
