@@ -216,6 +216,11 @@ test("spec validation checks nested radii through `contains`", () => {
   );
   btn.states.default["border-radius"] = "{radius.sm}";
   assert.doesNotMatch(validate(s).warnings.join("\n"), /not concentric/);
+  btn.states.default["border-radius"] = "{radius.lg}";
+  modal.states.default.padding = "{space.8}";
+  assert.doesNotMatch(validate(s).warnings.join("\n"), /not concentric/, "ample padding leaves the inner radius free");
+  btn.states.default["border-radius"] = "{radius.sm}";
+  modal.states.default.padding = "{space.2}";
   modal.contains = ["nope"];
   assert.match(validate(s).errors.join("\n"), /contains must list existing component ids/);
 });

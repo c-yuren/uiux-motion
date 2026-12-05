@@ -13,7 +13,7 @@ Radius is a relationship, not a style token alone. Decide it together with size,
 
 ## Nesting
 
-- **Concentric radii.** For a rounded container with padding p around a rounded child: child radius = container radius − p (minimum 0); if the child is not meant to be inset, container radius = child radius + gap. Equal radii on nested shapes make the corners look pinched.
+- **Concentric radii.** For a rounded container with padding p around a rounded child: child radius = container radius − p (minimum 0); if the child is not meant to be inset, container radius = child radius + gap. Equal radii on nested shapes make the corners look pinched. This only matters while the gap is smaller than the outer radius; once padding is at least the outer radius the inner shape is far from the curve and may use any radius.
 - **Images and media in rounded cards.** Clip the media to the container, or give an inset image the concentric radius.
 - **Borders and rings.** A focus ring or outline offset by d around a shape of radius r should have radius r + d. A 1px border is inside the radius; do not double-count it.
 - **Do not nest every region in rounded cards.** Use spacing and lines to group before adding another rounded surface.

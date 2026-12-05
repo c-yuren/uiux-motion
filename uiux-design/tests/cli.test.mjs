@@ -276,11 +276,11 @@ test("check flags nested radii that are not concentric", () => {
   try {
     fs.writeFileSync(
       path.join(p.root, "a.css"),
-      ".card { border-radius: 16px; padding: 8px; border: 1px solid #ccc; }\n.pinched { border-radius: 16px; }\n.good { border-radius: 7px; }\n.card2 { border-radius: 24px; padding: 2px; }\n.sq { border-radius: 0; }\n.big { border-radius: 24px; padding: 40px; }\n.tiny { border-radius: 0; }\n",
+      ".card { border-radius: 16px; padding: 8px; border: 1px solid #ccc; }\n.pinched { border-radius: 16px; }\n.good { border-radius: 7px; }\n.card2 { border-radius: 24px; padding: 2px; }\n.sq { border-radius: 0; }\n.big { border-radius: 24px; padding: 40px; }\n.roomy { border-radius: 10px; padding: 22px; }\n.btnr { border-radius: 10px; }\n.tiny { border-radius: 0; }\n",
     );
     fs.writeFileSync(
       path.join(p.root, "a.html"),
-      '<div class="card">\n<div class="pinched">a</div>\n<div class="good">b</div>\n</div>\n<div class="card2">\n<div class="sq">c</div>\n</div>\n<div class="big"><span class="tiny">d</span></div>\n<img src="x.png" alt="">',
+      '<div class="card">\n<div class="pinched">a</div>\n<div class="good">b</div>\n</div>\n<div class="card2">\n<div class="sq">c</div>\n</div>\n<div class="big"><span class="tiny">d</span></div>\n<div class="roomy"><span class="btnr">e</span></div>\n<img src="x.png" alt="">',
     );
     const f = JSON.parse(p.run("check", "--json").stdout).findings.find((x) => x.id === "nested-radius");
     assert.deepEqual(

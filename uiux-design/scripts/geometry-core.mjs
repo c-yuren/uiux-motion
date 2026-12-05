@@ -30,6 +30,7 @@ export function crowdedPadding({ radius, padding, height }) {
 /** Corner of a rounded child inside a rounded parent: the child should be concentric (outer radius minus the gap). */
 export function nestedRadius({ outer, gap, inner }) {
   if (![outer, gap, inner].every(Number.isFinite) || outer <= 0 || inner < 0) return null;
+  if (gap >= outer) return null; // far enough from the curve that the inner radius is unconstrained
   const expected = Math.max(outer - gap, 0);
   if (inner > expected + 2) return { kind: "pinched", expected };
   if (inner === 0 && gap < outer * 0.29) return { kind: "pokes", expected };
