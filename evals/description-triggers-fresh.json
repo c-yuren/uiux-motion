@@ -1,0 +1,66 @@
+[
+  {
+    "query": "the dropdown menu in our React admin panel closes when I tab through it and screen readers say nothing useful. can you go through the menu and the date picker and fix how they behave for keyboard users? components are in src/ui/",
+    "should_trigger": true
+  },
+  {
+    "query": "our pricing comparison grid has 12 plans and 25 feature rows and it just overflows on tablets. help me rework how it's laid out so people can actually compare plans",
+    "should_trigger": true
+  },
+  {
+    "query": "before the devs start building the new checkout, I want a spec sheet I can open in a browser: every button/input state in light and dark, plus the colour and type tokens. no implementation yet",
+    "should_trigger": true
+  },
+  {
+    "query": "覺得我們 Android app 的設定頁怪怪的，字很小、按鈕很難點，幫我整體看一下哪裡該改，再改掉比較重要的",
+    "should_trigger": true
+  },
+  {
+    "query": "the toast notifications in our Svelte app pop in and out instantly and screen reader users never hear them. can you improve how they appear and how they are announced?",
+    "should_trigger": true
+  },
+  {
+    "query": "我們的按鈕是膠囊形狀，但文字看起來都貼著邊邊，卡片裡面的圖片圓角也跟外框對不起來，幫我調整圓角跟間距的關係",
+    "should_trigger": true
+  },
+  {
+    "query": "turn this quarterly KPI table into something people can scan in 10 seconds: which numbers deserve emphasis, what to group, and how it should look on a phone",
+    "should_trigger": true
+  },
+  {
+    "query": "the page transition animation in our SwiftUI app stutters and ignores the Reduce Motion setting. can you rework it so it's smooth and accessible?",
+    "should_trigger": true
+  },
+  {
+    "query": "our webpack build takes 4 minutes after we added the image optimizer plugin. profile the config and tell me what to change in webpack.config.js",
+    "should_trigger": false
+  },
+  {
+    "query": "write a unit test that checks my validateEmail() function rejects addresses without a domain, the function is in src/utils/validate.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "the nightly cron job that syncs invoices to Stripe sometimes double-charges when it retries. find the idempotency bug in jobs/sync_invoices.py",
+    "should_trigger": false
+  },
+  {
+    "query": "migrate our Sass files to plain CSS custom properties using a codemod; I only need the build pipeline and the scripts, not any design changes",
+    "should_trigger": false
+  },
+  {
+    "query": "explain the difference between a mutex and a semaphore and when you'd use each in Go",
+    "should_trigger": false
+  },
+  {
+    "query": "add pagination to the GET /users endpoint in our Django REST API, 50 per page, with a next/prev link in the response",
+    "should_trigger": false
+  },
+  {
+    "query": "convert the Kubernetes manifests in deploy/ into a Helm chart with values for replicas, image tag and resource limits",
+    "should_trigger": false
+  },
+  {
+    "query": "why does `git rebase -i` keep telling me there are conflicts on a file I never touched? here's the output: ...",
+    "should_trigger": false
+  }
+]

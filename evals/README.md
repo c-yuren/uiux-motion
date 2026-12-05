@@ -3,7 +3,8 @@
 Queries used to measure whether the `description` in `uiux-design/SKILL.md` makes an agent consult the skill.
 
 - `description-triggers.json` — 20 queries (10 should trigger, 10 near-misses that should not). Used for optimization.
-- `description-triggers-validation.json` — 8 queries the optimizer never saw. Use it to check for overfitting.
+- `description-triggers-validation.json` — 8 queries the optimizer never saw. Use it to check for overfitting. (Seen during tuning since 1.4.0.)
+- `description-triggers-fresh.json` — 16 queries (8 should trigger, 8 should not) written after the 1.4.0 tuning and never used to change the description. Keep it unseen: if a future change is tuned against it, write a new set.
 
 Re-run with the `skill-creator` description optimizer (`scripts.run_loop` / `scripts.run_eval`, needs the `claude` CLI). Two things distorted our first runs, so check them before trusting a score:
 
@@ -20,6 +21,15 @@ When a score looks implausibly extreme (for example 0% recall), reproduce one qu
 | 1.4.0 description (adds spec sheet / handoff), 3 runs | 20/20         | 6/8            |
 | Re-run, 1.3.x description, 5 runs                     | not run       | 7/8            |
 | Re-run, 1.4.0 description, 5 runs                     | not run       | 8/8            |
+
+Fresh set (16 queries, 5 runs each), the first measurement after tuning:
+
+| Description | Should-trigger (8) | Triggers over 40 runs | Should-not (8) | Triggers over 40 runs |
+| ----------- | ------------------ | --------------------- | -------------- | --------------------- |
+| 1.4.0       | 7/8 queries pass   | 34/40                 | 8/8 pass       | 0/40                  |
+| 1.3.x (old) | 7/8 queries pass   | 33/40                 | 8/8 pass       | 0/40                  |
+
+The one miss is the same for both descriptions: a request to turn a quarterly KPI table into something scannable in 10 seconds (which numbers to emphasise, what to group, phone layout) triggered 1/5. It is information design on a table with no mention of components, accessibility or motion, so the description's wording about dense data displays does not catch it. Other borderline cells: Android settings review (zh-TW) 3/5 with 1.4.0, SwiftUI Reduce Motion 3/5 with 1.3.x. The 1.4.0 description did not regress anything the old one handled, and neither description produced a false trigger. Left unchanged on purpose: one miss in eight is within run-to-run noise for a single query, and rewording for it would overfit this set.
 
 Two validation queries are borderline and swing between runs with the same description (the modal focus and reduced-motion audit query triggered 2/3, 0/3, 1/5 and 3/5 across runs; the 40-column table query 2/3, 0/3, 4/5 and 4/5). Compare descriptions with at least 5 runs per query, and read a single 0/3 on a borderline query as noise until a second run agrees. Every should-not-trigger query stayed at 0 triggers in all runs.
 
