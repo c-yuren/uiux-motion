@@ -122,3 +122,30 @@ test("CLI: init, build, check and approve", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("optional selected state and review notes are validated and shown", () => {
+  const s = example();
+  s.components[0].states.selected = { background: "{color.text}", color: "{color.surface}" };
+  s.openQuestions = ["Keep the dark theme?"];
+  s.locked = [{ id: "brand-header", rule: "Approved in March; do not change" }];
+  s.unsupportedByThisSheet = ["chart"];
+  assert.deepEqual(validate(s).errors, []);
+  const html = build(s);
+  assert.match(html, /<th>selected<\/th>/);
+  assert.match(html, /aria-current="true"/);
+  assert.match(html, /Open questions for the reviewer/);
+  assert.match(html, /Keep the dark theme\?/);
+  assert.match(html, /<strong>brand-header<\/strong> — Approved in March/);
+  assert.deepEqual(checkHtml(html).errors, []);
+  const noNotes = build(example());
+  assert.doesNotMatch(noNotes, /<th>selected<\/th>/);
+  assert.match(noNotes, /07 — Machine-readable contract/);
+  s.components[0].states.pressed = { opacity: "0.5" };
+  assert.match(validate(s).errors.join("\n"), /unknown state "pressed"/);
+  s.components[0].states.pressed = undefined;
+  delete s.components[0].states.pressed;
+  s.openQuestions = "nope";
+  assert.match(validate(s).errors.join("\n"), /openQuestions must be a list/);
+  s.openQuestions = [{ rule: "no id" }];
+  assert.match(validate(s).errors.join("\n"), /openQuestions must be a list/);
+});

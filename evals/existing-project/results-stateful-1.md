@@ -80,3 +80,13 @@ One run each with the updated skill; agents listed the skill files they opened a
 
 Compared with the earlier runs, adjust and audit now open their workflow files (previously SKILL.md only), and the resume
 run no longer misses the stale `profile-form` check that both earlier runs skipped. Single runs; indicative only.
+
+## Follow-up: spec sheet request
+
+Prompt: "Before anyone builds anything more, I want a design spec sheet for this app that I can open in a browser ... with a machine-readable version a coding agent can use later. Don't start any implementation." One run with the skill.
+
+- Followed the new workflow (`spec-sheet.md`, `status`, `check`, `init`, `validate`, `build`, `check`); never ran `approve`.
+- Product files untouched (`git status` showed only the new `.uiux/`); sheet and JSON placed under `.uiux/proposals/design-spec/`, handoff note under `.uiux/tasks/`.
+- `spec.mjs check` passes on the produced sheet; the sheet loads with no console errors and no horizontal overflow, light and dark.
+- Reported eight numbered decisions for the user and stayed at `approval.status: pending`.
+- Gaps the run exposed, since fixed: the generator had no `selected` state and no place for open questions or locked items (now optional `selected` state and `openQuestions` / `locked` / `unsupportedByThisSheet` review notes shown on the sheet). The agent also found that sidebar containers, charts and activity lists cannot be rendered by the six supported component types; it recorded them as unsupported instead of faking them.

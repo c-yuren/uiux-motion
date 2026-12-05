@@ -2,6 +2,8 @@
 // Pure functions only (no file or network access) so they are easy to test.
 
 export const STATES = ["default", "hover", "active", "focus", "disabled", "loading", "error"];
+export const ALL_STATES = [...STATES, "selected"]; // "selected" is optional
+const statesOf = (c) => (c.states?.selected ? ALL_STATES : STATES);
 export const TYPES = ["button", "input", "card", "toast", "modal", "dropdown"];
 export const PROPS = new Set([
   "background",
@@ -56,6 +58,12 @@ export const hsl = (h) => {
   return `hsl(${Math.round((((hue * 60) % 360) + 360) % 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
 };
 
+const noteOk = (x) => typeof x === "string" || (x && typeof x === "object" && typeof x.id === "string" && x.id);
+const noteText = (x) => {
+  if (typeof x === "string") return esc(x);
+  const detail = ["note", "rule", "spec", "source", "asBuilt"].map((k) => x[k]).find((v) => typeof v === "string");
+  return `<strong>${esc(x.id)}</strong>${detail ? " — " + esc(detail) : ""}`;
+};
 const tokenSet = (spec) =>
   new Set([
     ...Object.keys(spec.color ?? {}),
@@ -108,7 +116,9 @@ export function validate(spec) {
     ids.add(c.id);
     if (!TYPES.includes(c.type)) err(`${where}: type must be one of ${TYPES.join(", ")}`);
     if (typeof c.label !== "string" || !c.label) err(`${where}: label required`);
-    for (const s of STATES) {
+    for (const k of Object.keys(c.states ?? {}))
+      if (!ALL_STATES.includes(k)) err(`${where}: unknown state "${k}" (allowed: ${ALL_STATES.join(", ")})`);
+    for (const s of statesOf(c)) {
       const st = c.states?.[s];
       if (!st) {
         err(`${where}: missing state "${s}" (use {"na": "reason"} when it does not apply)`);
@@ -131,6 +141,9 @@ export function validate(spec) {
       }
     }
   }
+  for (const k of ["openQuestions", "locked", "unsupportedByThisSheet"])
+    if (spec[k] !== undefined && !(Array.isArray(spec[k]) && spec[k].every(noteOk)))
+      err(`${k} must be a list of strings or objects with an "id"`);
   for (const p of spec.contrastPairs ?? [])
     for (const k of ["fg", "bg"]) if (!(p[k] in (spec.color ?? {}))) err(`contrastPairs: unknown colour ${p[k]}`);
   return { errors, warnings };
@@ -150,7 +163,7 @@ export function pairs(spec) {
   for (const p of spec.contrastPairs ?? []) add(p.fg, p.bg, "declared");
   const whole = /^\{(color\.[a-z0-9-]+)\}$/;
   for (const c of spec.components)
-    for (const s of STATES) {
+    for (const s of statesOf(c)) {
       const st = c.states[s];
       if (!st || st.na) continue;
       const eff = { ...c.states.default, ...st };
@@ -199,11 +212,15 @@ function componentCss(c) {
   if (!s.disabled.na) rules.push(`${live}:disabled,${live}[aria-disabled="true"]{${decl(s.disabled)}}`);
   if (!s.loading.na) rules.push(`${live}.is-loading{${decl(s.loading)}}`);
   if (!s.error.na) rules.push(`${live}.is-error,${live}[aria-invalid="true"]{${decl(s.error)}}`);
+  if (s.selected && !s.selected.na) {
+    rules.push(`${base}[data-state="selected"]{${decl(s.selected)}}`);
+    rules.push(`${live}[aria-pressed="true"],${live}[aria-current],${live}[aria-selected="true"]{${decl(s.selected)}}`);
+  }
   return rules.join("\n");
 }
 
 function markup(c, state, live) {
-  const a = `data-c="${c.id}"${state ? ` data-state="${state}"` : ""}${live ? " data-live" : ' data-static tabindex="-1"'}`;
+  const a = `data-c="${c.id}"${state ? ` data-state="${state}"` : ""}${state === "selected" ? ' aria-current="true"' : ""}${live ? " data-live" : ' data-static tabindex="-1"'}`;
   const label = esc(c.label);
   const dis = state === "disabled" ? " disabled" : "";
   const busy = state === "loading" ? ' class="is-loading" aria-busy="true"' : "";
@@ -366,13 +383,17 @@ export function build(spec) {
     Object.entries(o)
       .map(([k, v]) => `<tr><td class="tok">${k}</td><td class="v">${v}${unit}</td></tr>`)
       .join("");
+  const cols = spec.components.some((c) => c.states.selected) ? ALL_STATES : STATES;
   const matrix = spec.components
     .map((c) => {
-      const cells = STATES.map((s) => {
-        const st = c.states[s];
-        return `<td>${st.na ? `<div class="na">n/a — ${esc(st.na)}</div>` : `<div class="stage">${markup(c, s, false)}</div>`}</td>`;
-      }).join("");
-      return `<h3 class="tok" style="margin:24px 0 8px">${c.id} <span style="color:var(--s-mute)">(${c.type})</span></h3><div class="matrix"><table><tr>${STATES.map((s) => `<th>${s}</th>`).join("")}</tr><tr>${cells}</tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage">${liveBlock(c)}</div></div>`;
+      const cells = cols
+        .map((s) => {
+          const st = c.states[s];
+          if (!st) return `<td><div class="na">—</div></td>`;
+          return `<td>${st.na ? `<div class="na">n/a — ${esc(st.na)}</div>` : `<div class="stage">${markup(c, s, false)}</div>`}</td>`;
+        })
+        .join("");
+      return `<h3 class="tok" style="margin:24px 0 8px">${c.id} <span style="color:var(--s-mute)">(${c.type})</span></h3><div class="matrix"><table><tr>${cols.map((s) => `<th>${s}</th>`).join("")}</tr><tr>${cells}</tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage">${liveBlock(c)}</div></div>`;
     })
     .join("");
   const contrastRows = results
@@ -381,6 +402,22 @@ export function build(spec) {
         `<tr><td class="tok">${esc(r.name)}</td><td class="mono" style="color:var(--s-mute)">${esc(r.used.join(", "))}</td>${themes.map((t) => `<td class="v" data-pair="${esc(r.name)}" data-theme-of="${t}" data-ratio="${r.results[t].ratio}">${t}: ${r.results[t].ratio}:1 ${r.results[t].grade}</td>`).join("")}</tr>`,
     )
     .join("");
+  const list = (items, ordered) =>
+    items.length
+      ? `<${ordered ? "ol" : "ul"}>${items.map((x) => `<li>${noteText(x)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`
+      : "";
+  const noteBlocks = [
+    ["Open questions for the reviewer", spec.openQuestions, true],
+    ["Locked (do not change)", spec.locked, false],
+    ["Not shown by this sheet", spec.unsupportedByThisSheet, false],
+  ].filter(([, items]) => items?.length);
+  const notes = noteBlocks.length
+    ? section(
+        7,
+        "Review notes",
+        noteBlocks.map(([t, items, o]) => `<h3 class="tok">${t}</h3>${list(items, o)}`).join(""),
+      )
+    : "";
   const bps = Object.entries(spec.breakpoints ?? {});
   const a = spec.approval;
   const html = `<!doctype html>
@@ -400,7 +437,8 @@ ${section(3, "Space, radius, motion", `<table><tr><th>Token</th><th>Value</th></
 ${section(4, "Components and states", matrix)}
 ${section(5, "Contrast", `<table><tr><th>Pair</th><th>Used by</th>${themes.map((t) => `<th>${t}</th>`).join("")}</tr>${contrastRows}</table>`)}
 ${section(6, "Responsive preview", `<div class="frame" style="width:${spec.breakpoints?.lg ?? 1200}px;max-width:100%"><div class="lay"><div>A</div><div>B</div><div>C</div></div></div>`)}
-${section(7, "Machine-readable contract", `<p>The JSON below is the source of truth for this sheet. Coding agents read it, not the markup. Check <code>approval.status</code> first.</p>`)}
+${notes}
+${section(noteBlocks.length ? 8 : 7, "Machine-readable contract", `<p>The JSON below is the source of truth for this sheet. Coding agents read it, not the markup. Check <code>approval.status</code> first.</p>`)}
 <script type="application/json" id="design-tokens">
 ${json}
 </script>
