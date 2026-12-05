@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 — Description: information hierarchy
+
+- The skill description now names information hierarchy (what to emphasize, group or simplify in tables, reports and dashboards) so requests about scannable tables and report layouts trigger the skill. A quarterly KPI table query went from 1/5 to 5/5 triggers, and a customer report email query from 2/5 to 5/5.
+- Added two fresh trigger-evaluation query sets (`evals/description-triggers-fresh.json`, `evals/description-triggers-fresh-2.json`, 32 queries) and recorded results; no should-not query triggered in any run. A request to restyle a slide deck still misses and is documented as an open question.
+- `evals/README.md` notes that an installed duplicate copy of the skill, or two evaluation loops running at once, invalidates a run.
+
 ## 1.4.0 — Existing-project workflow, spec sheet and geometry
 
 - Added `uiux.mjs check` (plain-language prioritised static review of an existing project), `status` (what changed since the last saved design state and which checks it affects) and `sync` (mark those checks stale).
