@@ -22,3 +22,5 @@ When a score looks implausibly extreme (for example 0% recall), reproduce one qu
 | Re-run, 1.4.0 description, 5 runs                     | not run       | 8/8            |
 
 Two validation queries are borderline and swing between runs with the same description (the modal focus and reduced-motion audit query triggered 2/3, 0/3, 1/5 and 3/5 across runs; the 40-column table query 2/3, 0/3, 4/5 and 4/5). Compare descriptions with at least 5 runs per query, and read a single 0/3 on a borderline query as noise until a second run agrees. Every should-not-trigger query stayed at 0 triggers in all runs.
+
+The current description was tuned after seeing which validation queries were borderline. It states the categories generally (accessibility and motion handling of dialogs, menus and forms; reorganizing dense or wide data and layouts) without reusing query wording, but the validation set is no longer fully unseen: treat its 8/8 as optimistic and collect fresh queries before the next change.

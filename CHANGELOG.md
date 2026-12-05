@@ -10,6 +10,7 @@
 - New `modules/visual/geometry.md` (radius against padding, icons and labels, concentric nested radii, rings, platform notes); `check` flags padding that crowds a corner radius and spec validation warns on the same.
 - Spec sheet has a "Shape and radius" section (radius against side padding with a counter-example, icon-only proportion, concentric nested radii), generated from the tokens and re-verified by `check`.
 - Nested radius checks: `check` flags rounded children whose radius is not the parent's radius minus gap (or square corners that poke at a tight gap) using HTML plus simple CSS rules, with the measured numbers in the report; spec components can list `contains` and `validate` warns the same way.
+- Description: added coverage for reviewing or fixing how existing components behave (dialogs, menus, forms: accessibility, motion) and reorganizing dense or wide data and layouts; re-evaluated (see `evals/README.md`).
 - Existing-work guidance now starts with a four-step quick path (look, tell, change, prove) and a fixed plain-language report order.
 
 ## 1.3.2 — Existing-project behaviour
