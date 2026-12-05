@@ -11,3 +11,14 @@ Re-run with the `skill-creator` description optimizer (`scripts.run_loop` / `scr
 2. **Shared command directory.** The harness writes one temporary command per worker. If parallel workers share a project directory, each run sees the others' identical commands and only one in N can count as a trigger. Give every run its own project directory.
 
 When a score looks implausibly extreme (for example 0% recall), reproduce one query by hand with `claude -p` before changing the description. Avoid copying wording from the queries into the description; check any change against the validation file.
+
+## Results
+
+| Date / description                                    | Main set (20) | Validation (8) |
+| ----------------------------------------------------- | ------------- | -------------- |
+| Generalized description (1.3.x), 3 runs per query     | 20/20         | 8/8            |
+| 1.4.0 description (adds spec sheet / handoff), 3 runs | 20/20         | 6/8            |
+| Re-run, 1.3.x description, 5 runs                     | not run       | 7/8            |
+| Re-run, 1.4.0 description, 5 runs                     | not run       | 8/8            |
+
+Two validation queries are borderline and swing between runs with the same description (the modal focus and reduced-motion audit query triggered 2/3, 0/3, 1/5 and 3/5 across runs; the 40-column table query 2/3, 0/3, 4/5 and 4/5). Compare descriptions with at least 5 runs per query, and read a single 0/3 on a borderline query as noise until a second run agrees. Every should-not-trigger query stayed at 0 triggers in all runs.
