@@ -6,6 +6,7 @@
 - `check` also flags very light text, unlabelled form fields and icon-only buttons, and has first rules for Swift, Kotlin, Dart, Android layout XML (res/layout*) and React Native sources.
 - `check` ignores comments (documentation examples), compiled output (sourceMappingURL), TypeScript generics and spread props, and skips SCSS/LESS variable definitions; tuned against real packages (react-native-paper, @react-navigation/elements, Pico CSS).
 - Resume and audit workflows now use `status`/`sync`/`check`; audit reports are written for people (grouped, numbered, with why and fix size). SKILL.md is shorter (resource discovery details moved to the provider guide).
+- Design spec sheet: `scripts/spec.mjs` (init, validate, build, check, approve) generates a self-contained single-file HTML spec from one JSON (colour, type, space, radius, motion, full seven-state component matrix with live instances, contrast table, grid and spec-inspection overlays, light/dark, breakpoints) with the JSON embedded as the machine-readable contract and a pending-approval gate; `workflows/design/spec-sheet.md` defines the fixed rules and the changeable defaults.
 - Existing-work guidance now starts with a four-step quick path (look, tell, change, prove) and a fixed plain-language report order.
 
 ## 1.3.2 — Existing-project behaviour
