@@ -4,7 +4,7 @@ A reviewable, single-file specification a person can open by double-click and an
 
 ## Fixed rules
 
-- **One source of truth.** Write `design-spec.json`, then generate the sheet; never hand-write the HTML. Run `node <this skill>/scripts/spec.mjs init spec.json`, edit it, then `build spec.json design-spec.html`. `check design-spec.html` re-verifies the file (JSON valid, numbers on the page match the JSON, no external resources, approval marker matches).
+- **One source of truth.** (A built example you can open: `assets/examples/design-spec.example.html`.) Write `design-spec.json`, then generate the sheet; never hand-write the HTML. Run `node <this skill>/scripts/spec.mjs init spec.json`, edit it, then `build spec.json design-spec.html`. `check design-spec.html` re-verifies the file (JSON valid, numbers on the page match the JSON, no external resources, approval marker matches).
 - **Single `.html`, no external resources.** No CDN fonts, scripts, images or stylesheets. Fonts are system stacks (the example uses a geometric-leaning sans stack with CJK fallbacks and a monospace stack for values).
 - **Embedded contract.** The JSON sits in `<script type="application/json" id="design-tokens">`. Implementers read that block, not the markup. It links to the task's design contract through `meta.contract` instead of duplicating it.
 - **Every component lists all seven states**: default, hover, active, focus, disabled, loading, error. A state that does not apply is `{"na": "reason"}`; it is never omitted. Every component also gets a live instance that really responds (hover, press, focus, loading, validation, modal, toast, dropdown).

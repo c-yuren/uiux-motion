@@ -376,7 +376,7 @@ export function build(spec) {
   const typeRows = spec.type.scale
     .map(
       (t) =>
-        `<tr><td class="tok">${esc(t.token)}</td><td class="v">${t.size}px / ${t.lineHeight}px</td><td class="v">${t.weight}</td><td class="v">${t.tracking ?? 0}em</td><td><span style="font:${t.weight} ${t.size}px/${t.lineHeight}px ${spec.type.families[t.family] ?? spec.type.families.sans};letter-spacing:${t.tracking ?? 0}em">Aa The quick brown fox 一二三</span></td></tr>`,
+        `<tr><td class="tok">${esc(t.token)}</td><td class="v">${t.size}px / ${t.lineHeight}px</td><td class="v">${t.weight}</td><td class="v">${t.tracking ?? 0}em</td><td><span style="${esc(`font:${t.weight} ${t.size}px/${t.lineHeight}px ${spec.type.families[t.family] ?? spec.type.families.sans};letter-spacing:${t.tracking ?? 0}em`)}">Aa The quick brown fox 一二三</span></td></tr>`,
     )
     .join("");
   const kv = (o, unit) =>

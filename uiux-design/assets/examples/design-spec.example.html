@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example product — design spec</title>
+<style>
+:root{--s-bg:#f4f3ee;--s-fg:#141414;--s-mute:#5c5c57;--s-line:#c9c7be;--s-sans:"Avenir Next", "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", sans-serif;--s-mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace}
+[data-theme=dark]{--s-bg:#101010;--s-fg:#efeee9;--s-mute:#a3a39d;--s-line:#383835}
+*{box-sizing:border-box}html{background:var(--s-bg);color:var(--s-fg)}
+body{margin:0;font:15px/1.5 var(--s-sans);padding:0 32px 96px;max-width:1200px;margin-inline:auto}
+code,.mono,td.v,.tok{font-family:var(--s-mono);font-size:12px}
+header.top{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;padding:40px 0 24px;border-bottom:1px solid var(--s-fg)}
+header.top h1{grid-column:1/9;margin:0;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.02em}
+header.top .meta{grid-column:9/13;text-align:right}
+.badge{display:inline-block;border:1px solid var(--s-fg);padding:2px 8px;font:600 11px var(--s-mono);letter-spacing:.06em;text-transform:uppercase}
+.badge[data-status=pending]{background:var(--s-fg);color:var(--s-bg)}
+.gate{margin:16px 0 0;padding:12px 16px;border:1px solid var(--s-fg);font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--s-bg);display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--s-line)}
+.sheet-btn{font:12px var(--s-mono);background:transparent;color:var(--s-fg);border:1px solid var(--s-fg);padding:6px 10px;cursor:pointer}
+.sheet-btn[aria-pressed=true]{background:var(--s-fg);color:var(--s-bg)}
+section{padding:48px 0 0}
+section>h2{font-size:12px;font:600 12px var(--s-mono);letter-spacing:.08em;text-transform:uppercase;border-top:1px solid var(--s-fg);padding-top:8px;margin:0 0 24px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--s-line);vertical-align:top}
+th{font:600 11px var(--s-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--s-mute)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.swatch{border:1px solid var(--s-line);padding:0;background:transparent;color:var(--s-fg);text-align:left;cursor:pointer;font:inherit}
+.swatch .chip{height:72px;border-bottom:1px solid var(--s-line)}.swatch .info{padding:8px 10px;display:grid;gap:2px}
+.matrix{overflow-x:auto}.matrix td,.matrix th{padding:12px 12px 12px 0;min-width:130px}
+button[data-c]{white-space:nowrap}.matrix td,.matrix th{min-width:150px}.na{color:var(--s-mute);font-size:12px;max-width:150px}
+.live{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:16px 0 0;border-bottom:1px solid var(--s-line)}
+.fld{display:grid;gap:4px;font-size:13px}.fld input{width:100%;min-width:0}.matrix .fld{width:150px}.msg{color:var(--color-danger);font-size:12px}
+.row{display:flex;gap:8px;margin-top:8px}.ghost{background:transparent;border:1px solid currentColor;color:inherit;padding:4px 10px;cursor:pointer}
+.stage{background:var(--color-surface);color:var(--color-text);padding:16px;border:1px solid var(--s-line)}
+.overlay{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:20}.overlay[hidden]{display:none}
+.dd{position:relative}.dd ul{position:absolute;margin:4px 0 0;padding:4px;list-style:none;background:var(--color-raised);border:1px solid var(--color-line);color:var(--color-text);min-width:160px;z-index:3}
+.dd li{padding:6px 8px;cursor:pointer}.dd li:hover{background:var(--color-surface)}
+.toast-slot{min-height:8px}
+.gridov{position:fixed;inset:0;pointer-events:none;z-index:30;display:none;max-width:1200px;margin-inline:auto;padding:0 32px;grid-template-columns:repeat(12,1fr);gap:16px}
+.gridov i{background:#ff2d550d;border-inline:1px solid #ff2d5540}.grid-on .gridov{display:grid}
+.tip{position:fixed;z-index:40;background:var(--s-fg);color:var(--s-bg);font:11px/1.5 var(--s-mono);padding:8px 10px;pointer-events:none;display:none;white-space:pre}
+.inspect [data-c]{outline:1px dashed #ff2d55 !important;outline-offset:2px}
+.frame{border:1px solid var(--s-fg);margin:0 auto;container-type:inline-size;transition:width 200ms;overflow:hidden}
+.lay{display:grid;gap:12px;padding:12px;grid-template-columns:repeat(12,1fr)}.lay div{border:1px solid var(--s-line);padding:12px;grid-column:span 4;font:11px var(--s-mono)}
+@container (max-width:700px){.lay div{grid-column:span 6}}@container (max-width:480px){.lay div{grid-column:span 12}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--color-surface:#f6f5f1;--color-raised:#ffffff;--color-text:#161616;--color-muted:#5c5c57;--color-line:#d6d4cc;--color-accent:#b4351c;--color-on-accent:#ffffff;--color-danger:#a31515;--color-disabled:#e9e7e0;--color-on-disabled:#6b6b66;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--radius-sm:2px;--radius-md:4px;--duration-fast:120ms;--duration-base:200ms;--ease-out:cubic-bezier(0.2, 0, 0, 1)}[data-theme=dark]{--color-surface:#121212;--color-raised:#1c1c1c;--color-text:#f2f1ed;--color-muted:#a8a8a2;--color-line:#3a3a37;--color-accent:#ff8a6b;--color-on-accent:#121212;--color-danger:#ff8f8f;--color-disabled:#262624;--color-on-disabled:#8f8f89}[data-c]{font:400 16px/24px "Avenir Next", "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", sans-serif}
+[data-c="button-primary"]{background:var(--color-accent);color:var(--color-on-accent);border:1px solid var(--color-accent);border-radius:var(--radius-sm);padding:0 var(--space-4);height:40px;transition:background var(--duration-fast) var(--ease-out)}
+[data-c="button-primary"][data-state="hover"]{background:var(--color-text);border:1px solid var(--color-text)}
+[data-c="button-primary"][data-state="active"]{transform:translateY(1px)}
+[data-c="button-primary"][data-state="focus"]{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="button-primary"][data-state="disabled"]{background:var(--color-disabled);color:var(--color-on-disabled);border:1px solid var(--color-line)}
+[data-c="button-primary"][data-state="loading"]{opacity:0.7}
+[data-c="button-primary"][data-live]:hover:not(:disabled){background:var(--color-text);border:1px solid var(--color-text)}
+[data-c="button-primary"][data-live]:active:not(:disabled){transform:translateY(1px)}
+[data-c="button-primary"][data-live]:focus-visible{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="button-primary"][data-live]:disabled,[data-c="button-primary"][data-live][aria-disabled="true"]{background:var(--color-disabled);color:var(--color-on-disabled);border:1px solid var(--color-line)}
+[data-c="button-primary"][data-live].is-loading{opacity:0.7}
+[data-c="input-text"]{background:var(--color-raised);color:var(--color-text);border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:0 var(--space-3);height:40px}
+[data-c="input-text"][data-state="hover"]{border:1px solid var(--color-muted)}
+[data-c="input-text"][data-state="focus"]{outline:2px solid var(--color-text);outline-offset:1px}
+[data-c="input-text"][data-state="disabled"]{background:var(--color-disabled);color:var(--color-on-disabled)}
+[data-c="input-text"][data-state="loading"]{opacity:0.7}
+[data-c="input-text"][data-state="error"]{border:1px solid var(--color-danger)}
+[data-c="input-text"][data-live]:hover:not(:disabled){border:1px solid var(--color-muted)}
+[data-c="input-text"][data-live]:focus-visible{outline:2px solid var(--color-text);outline-offset:1px}
+[data-c="input-text"][data-live]:disabled,[data-c="input-text"][data-live][aria-disabled="true"]{background:var(--color-disabled);color:var(--color-on-disabled)}
+[data-c="input-text"][data-live].is-loading{opacity:0.7}
+[data-c="input-text"][data-live].is-error,[data-c="input-text"][data-live][aria-invalid="true"]{border:1px solid var(--color-danger)}
+[data-c="card-basic"]{background:var(--color-raised);color:var(--color-text);border:1px solid var(--color-line);border-radius:var(--radius-md);padding:var(--space-4)}
+[data-c="card-basic"][data-state="hover"]{border:1px solid var(--color-muted)}
+[data-c="card-basic"][data-state="focus"]{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="card-basic"][data-state="disabled"]{color:var(--color-on-disabled);background:var(--color-disabled)}
+[data-c="card-basic"][data-state="loading"]{opacity:0.6}
+[data-c="card-basic"][data-state="error"]{border:1px solid var(--color-danger)}
+[data-c="card-basic"][data-live]:hover:not(:disabled){border:1px solid var(--color-muted)}
+[data-c="card-basic"][data-live]:focus-visible{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="card-basic"][data-live]:disabled,[data-c="card-basic"][data-live][aria-disabled="true"]{color:var(--color-on-disabled);background:var(--color-disabled)}
+[data-c="card-basic"][data-live].is-loading{opacity:0.6}
+[data-c="card-basic"][data-live].is-error,[data-c="card-basic"][data-live][aria-invalid="true"]{border:1px solid var(--color-danger)}
+[data-c="toast-info"]{background:var(--color-text);color:var(--color-surface);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4)}
+[data-c="toast-info"][data-state="error"]{background:var(--color-danger);color:var(--color-surface)}
+[data-c="toast-info"][data-live].is-error,[data-c="toast-info"][data-live][aria-invalid="true"]{background:var(--color-danger);color:var(--color-surface)}
+[data-c="modal-confirm"]{background:var(--color-raised);color:var(--color-text);border:1px solid var(--color-line);border-radius:var(--radius-md);padding:var(--space-6)}
+[data-c="modal-confirm"][data-state="focus"]{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="modal-confirm"][data-state="loading"]{opacity:0.7}
+[data-c="modal-confirm"][data-state="error"]{border:1px solid var(--color-danger)}
+[data-c="modal-confirm"][data-live]:focus-visible{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="modal-confirm"][data-live].is-loading{opacity:0.7}
+[data-c="modal-confirm"][data-live].is-error,[data-c="modal-confirm"][data-live][aria-invalid="true"]{border:1px solid var(--color-danger)}
+[data-c="dropdown-menu"]{background:var(--color-raised);color:var(--color-text);border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:0 var(--space-3);height:40px}
+[data-c="dropdown-menu"][data-state="hover"]{border:1px solid var(--color-muted)}
+[data-c="dropdown-menu"][data-state="active"]{background:var(--color-surface)}
+[data-c="dropdown-menu"][data-state="focus"]{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="dropdown-menu"][data-state="disabled"]{background:var(--color-disabled);color:var(--color-on-disabled)}
+[data-c="dropdown-menu"][data-state="loading"]{opacity:0.7}
+[data-c="dropdown-menu"][data-state="error"]{border:1px solid var(--color-danger)}
+[data-c="dropdown-menu"][data-live]:hover:not(:disabled){border:1px solid var(--color-muted)}
+[data-c="dropdown-menu"][data-live]:active:not(:disabled){background:var(--color-surface)}
+[data-c="dropdown-menu"][data-live]:focus-visible{outline:2px solid var(--color-text);outline-offset:2px}
+[data-c="dropdown-menu"][data-live]:disabled,[data-c="dropdown-menu"][data-live][aria-disabled="true"]{background:var(--color-disabled);color:var(--color-on-disabled)}
+[data-c="dropdown-menu"][data-live].is-loading{opacity:0.7}
+[data-c="dropdown-menu"][data-live].is-error,[data-c="dropdown-menu"][data-live][aria-invalid="true"]{border:1px solid var(--color-danger)}</style></head>
+<body data-approval="pending">
+<div class="gridov" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tip" role="presentation"></div>
+<header class="top"><h1>Example product<br><span class="mono" style="font-weight:400">design spec 0.1.0</span></h1>
+<div class="meta"><span class="badge" data-status="pending">Pending approval</span>
+</div></header>
+<p class="gate"><strong>Gate:</strong> this spec is not approved. Do not start implementation until <code>approval.status</code> in the embedded JSON is <code>approved</code> with the user's own words recorded.</p>
+<nav class="bar" aria-label="Sheet tools"><button class="sheet-btn" id="t-theme" aria-pressed="false">Dark</button><button class="sheet-btn" id="t-grid" aria-pressed="false">Show Grid</button><button class="sheet-btn" id="t-inspect" aria-pressed="false">Inspect Specs</button><button class="sheet-btn" data-w="480">sm 480</button><button class="sheet-btn" data-w="768">md 768</button><button class="sheet-btn" data-w="1200">lg 1200</button></nav>
+<section id="s1"><h2>01 — Colour</h2><div class="sw"><button class="swatch" data-copy="#f6f5f1" data-token="color.surface" data-ratio="16.59"><div class="chip" style="background:var(--color-surface)"></div><div class="info"><span class="tok">color.surface</span><span class="mono">#f6f5f1 · hsl(48 22% 95%)</span><span class="mono">dark #121212 · hsl(0 0% 7%)</span><span class="mono">light 16.59:1 AAA · dark 16.58:1 AAA on color.text</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#ffffff" data-token="color.raised" data-ratio=""><div class="chip" style="background:var(--color-raised)"></div><div class="info"><span class="tok">color.raised</span><span class="mono">#ffffff · hsl(0 0% 100%)</span><span class="mono">dark #1c1c1c · hsl(0 0% 11%)</span><span class="mono">background / non-text</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#161616" data-token="color.text" data-ratio="18.1"><div class="chip" style="background:var(--color-text)"></div><div class="info"><span class="tok">color.text</span><span class="mono">#161616 · hsl(0 0% 9%)</span><span class="mono">dark #f2f1ed · hsl(48 16% 94%)</span><span class="mono">light 18.1:1 AAA · dark 15.08:1 AAA on color.raised</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#5c5c57" data-token="color.muted" data-ratio=""><div class="chip" style="background:var(--color-muted)"></div><div class="info"><span class="tok">color.muted</span><span class="mono">#5c5c57 · hsl(60 3% 35%)</span><span class="mono">dark #a8a8a2 · hsl(60 3% 65%)</span><span class="mono">background / non-text</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#d6d4cc" data-token="color.line" data-ratio=""><div class="chip" style="background:var(--color-line)"></div><div class="info"><span class="tok">color.line</span><span class="mono">#d6d4cc · hsl(48 11% 82%)</span><span class="mono">dark #3a3a37 · hsl(60 3% 22%)</span><span class="mono">background / non-text</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#b4351c" data-token="color.accent" data-ratio=""><div class="chip" style="background:var(--color-accent)"></div><div class="info"><span class="tok">color.accent</span><span class="mono">#b4351c · hsl(10 73% 41%)</span><span class="mono">dark #ff8a6b · hsl(13 100% 71%)</span><span class="mono">background / non-text</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#ffffff" data-token="color.on-accent" data-ratio="6.06"><div class="chip" style="background:var(--color-on-accent)"></div><div class="info"><span class="tok">color.on-accent</span><span class="mono">#ffffff · hsl(0 0% 100%)</span><span class="mono">dark #121212 · hsl(0 0% 7%)</span><span class="mono">light 6.06:1 AA · dark 8.12:1 AAA on color.accent</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#a31515" data-token="color.danger" data-ratio=""><div class="chip" style="background:var(--color-danger)"></div><div class="info"><span class="tok">color.danger</span><span class="mono">#a31515 · hsl(0 77% 36%)</span><span class="mono">dark #ff8f8f · hsl(0 100% 78%)</span><span class="mono">background / non-text</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#e9e7e0" data-token="color.disabled" data-ratio=""><div class="chip" style="background:var(--color-disabled)"></div><div class="info"><span class="tok">color.disabled</span><span class="mono">#e9e7e0 · hsl(47 17% 90%)</span><span class="mono">dark #262624 · hsl(60 3% 15%)</span><span class="mono">background / non-text</span><span class="mono hint">click to copy</span></div></button><button class="swatch" data-copy="#6b6b66" data-token="color.on-disabled" data-ratio="4.33"><div class="chip" style="background:var(--color-on-disabled)"></div><div class="info"><span class="tok">color.on-disabled</span><span class="mono">#6b6b66 · hsl(60 2% 41%)</span><span class="mono">dark #8f8f89 · hsl(60 3% 55%)</span><span class="mono">light 4.33:1 AA-large · dark 4.66:1 AA on color.disabled</span><span class="mono hint">click to copy</span></div></button></div></section>
+<section id="s2"><h2>02 — Type</h2><table><tr><th>Token</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Sample</th></tr><tr><td class="tok">type.display</td><td class="v">40px / 44px</td><td class="v">600</td><td class="v">-0.02em</td><td><span style="font:600 40px/44px &quot;Avenir Next&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, &quot;PingFang TC&quot;, &quot;Noto Sans TC&quot;, sans-serif;letter-spacing:-0.02em">Aa The quick brown fox 一二三</span></td></tr><tr><td class="tok">type.title</td><td class="v">24px / 30px</td><td class="v">600</td><td class="v">-0.01em</td><td><span style="font:600 24px/30px &quot;Avenir Next&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, &quot;PingFang TC&quot;, &quot;Noto Sans TC&quot;, sans-serif;letter-spacing:-0.01em">Aa The quick brown fox 一二三</span></td></tr><tr><td class="tok">type.body</td><td class="v">16px / 24px</td><td class="v">400</td><td class="v">0em</td><td><span style="font:400 16px/24px &quot;Avenir Next&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, &quot;PingFang TC&quot;, &quot;Noto Sans TC&quot;, sans-serif;letter-spacing:0em">Aa The quick brown fox 一二三</span></td></tr><tr><td class="tok">type.label</td><td class="v">13px / 18px</td><td class="v">500</td><td class="v">0.02em</td><td><span style="font:500 13px/18px &quot;Avenir Next&quot;, &quot;Helvetica Neue&quot;, Helvetica, Arial, &quot;PingFang TC&quot;, &quot;Noto Sans TC&quot;, sans-serif;letter-spacing:0.02em">Aa The quick brown fox 一二三</span></td></tr></table></section>
+<section id="s3"><h2>03 — Space, radius, motion</h2><table><tr><th>Token</th><th>Value</th></tr><tr><td class="tok">space.1</td><td class="v">4px</td></tr><tr><td class="tok">space.2</td><td class="v">8px</td></tr><tr><td class="tok">space.3</td><td class="v">12px</td></tr><tr><td class="tok">space.4</td><td class="v">16px</td></tr><tr><td class="tok">space.6</td><td class="v">24px</td></tr><tr><td class="tok">space.8</td><td class="v">32px</td></tr><tr><td class="tok">radius.sm</td><td class="v">2px</td></tr><tr><td class="tok">radius.md</td><td class="v">4px</td></tr><tr><td class="tok">duration.fast</td><td class="v">120ms</td></tr><tr><td class="tok">duration.base</td><td class="v">200ms</td></tr><tr><td class="tok">ease.out</td><td class="v">cubic-bezier(0.2, 0, 0, 1)</td></tr></table></section>
+<section id="s4"><h2>04 — Components and states</h2><h3 class="tok" style="margin:24px 0 8px">button-primary <span style="color:var(--s-mute)">(button)</span></h3><div class="matrix"><table><tr><th>default</th><th>hover</th><th>active</th><th>focus</th><th>disabled</th><th>loading</th><th>error</th></tr><tr><td><div class="stage"><button type="button" data-c="button-primary" data-state="default" data-static tabindex="-1">Save changes</button></div></td><td><div class="stage"><button type="button" data-c="button-primary" data-state="hover" data-static tabindex="-1">Save changes</button></div></td><td><div class="stage"><button type="button" data-c="button-primary" data-state="active" data-static tabindex="-1">Save changes</button></div></td><td><div class="stage"><button type="button" data-c="button-primary" data-state="focus" data-static tabindex="-1">Save changes</button></div></td><td><div class="stage"><button type="button" data-c="button-primary" data-state="disabled" data-static tabindex="-1" disabled>Save changes</button></div></td><td><div class="stage"><button type="button" data-c="button-primary" data-state="loading" data-static tabindex="-1" class="is-loading" aria-busy="true">Working…</button></div></td><td><div class="na">n/a — Buttons report errors in the field or toast that caused them.</div></td></tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage"><button type="button" data-c="button-primary" data-live>Save changes</button></div></div><h3 class="tok" style="margin:24px 0 8px">input-text <span style="color:var(--s-mute)">(input)</span></h3><div class="matrix"><table><tr><th>default</th><th>hover</th><th>active</th><th>focus</th><th>disabled</th><th>loading</th><th>error</th></tr><tr><td><div class="stage"><label class="fld"><span>Email</span><input data-c="input-text" data-state="default" data-static tabindex="-1" type="text" value="name@example.com" placeholder="name@example.com"><small id="e-input-text" class="msg" hidden></small></label></div></td><td><div class="stage"><label class="fld"><span>Email</span><input data-c="input-text" data-state="hover" data-static tabindex="-1" type="text" value="name@example.com" placeholder="name@example.com"><small id="e-input-text" class="msg" hidden></small></label></div></td><td><div class="na">n/a — Text fields have no pressed state; focus covers typing.</div></td><td><div class="stage"><label class="fld"><span>Email</span><input data-c="input-text" data-state="focus" data-static tabindex="-1" type="text" value="name@example.com" placeholder="name@example.com"><small id="e-input-text" class="msg" hidden></small></label></div></td><td><div class="stage"><label class="fld"><span>Email</span><input data-c="input-text" data-state="disabled" data-static tabindex="-1" disabled type="text" value="name@example.com" placeholder="name@example.com"><small id="e-input-text" class="msg" hidden></small></label></div></td><td><div class="stage"><label class="fld"><span>Email</span><input data-c="input-text" data-state="loading" data-static tabindex="-1" type="text" value="name@example.com" placeholder="name@example.com" aria-busy="true"><small id="e-input-text" class="msg" hidden></small></label></div></td><td><div class="stage"><label class="fld"><span>Email</span><input data-c="input-text" data-state="error" data-static tabindex="-1" type="text" value="name@example.com" placeholder="name@example.com" aria-invalid="true" aria-describedby="e-input-text"><small id="e-input-text" class="msg" >Enter a valid address.</small></label></div></td></tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage"><label class="fld"><span>Email</span><input data-c="input-text" data-live type="text" value="" placeholder="name@example.com"><small id="e-input-text" class="msg" ></small></label></div></div><h3 class="tok" style="margin:24px 0 8px">card-basic <span style="color:var(--s-mute)">(card)</span></h3><div class="matrix"><table><tr><th>default</th><th>hover</th><th>active</th><th>focus</th><th>disabled</th><th>loading</th><th>error</th></tr><tr><td><div class="stage"><div data-c="card-basic" data-state="default" data-static tabindex="-1"><strong>Card title</strong><p>Supporting text for the card.</p></div></div></td><td><div class="stage"><div data-c="card-basic" data-state="hover" data-static tabindex="-1"><strong>Card title</strong><p>Supporting text for the card.</p></div></div></td><td><div class="na">n/a — Cards are not pressable in this example.</div></td><td><div class="stage"><div data-c="card-basic" data-state="focus" data-static tabindex="-1"><strong>Card title</strong><p>Supporting text for the card.</p></div></div></td><td><div class="stage"><div data-c="card-basic" data-state="disabled" data-static tabindex="-1" aria-disabled="true"><strong>Card title</strong><p>Supporting text for the card.</p></div></div></td><td><div class="stage"><div data-c="card-basic" data-state="loading" data-static tabindex="-1"><strong>Card title</strong><p>Supporting text for the card.</p></div></div></td><td><div class="stage"><div data-c="card-basic" data-state="error" data-static tabindex="-1"><strong>Card title</strong><p>Supporting text for the card.</p></div></div></td></tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage"><div data-c="card-basic" data-live><strong>Card title</strong><p>Supporting text for the card.</p></div></div></div><h3 class="tok" style="margin:24px 0 8px">toast-info <span style="color:var(--s-mute)">(toast)</span></h3><div class="matrix"><table><tr><th>default</th><th>hover</th><th>active</th><th>focus</th><th>disabled</th><th>loading</th><th>error</th></tr><tr><td><div class="stage"><div role="status" data-c="toast-info" data-state="default" data-static tabindex="-1">Changes saved</div></div></td><td><div class="na">n/a — Toasts do not react to hover.</div></td><td><div class="na">n/a — Toasts are not pressable.</div></td><td><div class="na">n/a — Toasts do not take focus; they are announced politely.</div></td><td><div class="na">n/a — A toast is either shown or not.</div></td><td><div class="na">n/a — Use a button or field loading state instead.</div></td><td><div class="stage"><div role="status" data-c="toast-info" data-state="error" data-static tabindex="-1">Changes saved</div></div></td></tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage"><button type="button" class="sheet-btn" data-toast="toast-info">Show toast</button><div class="toast-slot" id="ts-toast-info" aria-live="polite"></div><template id="tt-toast-info"><div role="status" data-c="toast-info" data-live>Changes saved</div></template></div></div><h3 class="tok" style="margin:24px 0 8px">modal-confirm <span style="color:var(--s-mute)">(modal)</span></h3><div class="matrix"><table><tr><th>default</th><th>hover</th><th>active</th><th>focus</th><th>disabled</th><th>loading</th><th>error</th></tr><tr><td><div class="stage"><div role="dialog" aria-label="Discard changes?" data-c="modal-confirm" data-state="default" data-static tabindex="-1"><strong>Discard changes?</strong><p>This cannot be undone.</p><span class="row"><button type="button" class="ghost" data-close tabindex="-1">Cancel</button></span></div></div></td><td><div class="na">n/a — Dialogs do not react to hover.</div></td><td><div class="na">n/a — Dialogs are not pressable.</div></td><td><div class="stage"><div role="dialog" aria-label="Discard changes?" data-c="modal-confirm" data-state="focus" data-static tabindex="-1"><strong>Discard changes?</strong><p>This cannot be undone.</p><span class="row"><button type="button" class="ghost" data-close tabindex="-1">Cancel</button></span></div></div></td><td><div class="na">n/a — A dialog is either open or closed.</div></td><td><div class="stage"><div role="dialog" aria-label="Discard changes?" data-c="modal-confirm" data-state="loading" data-static tabindex="-1"><strong>Discard changes?</strong><p>This cannot be undone.</p><span class="row"><button type="button" class="ghost" data-close tabindex="-1">Cancel</button></span></div></div></td><td><div class="stage"><div role="dialog" aria-label="Discard changes?" data-c="modal-confirm" data-state="error" data-static tabindex="-1"><strong>Discard changes?</strong><p>This cannot be undone.</p><span class="row"><button type="button" class="ghost" data-close tabindex="-1">Cancel</button></span></div></div></td></tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage"><button type="button" class="sheet-btn" data-open="modal-confirm">Open Discard changes?</button><div class="overlay" id="ov-modal-confirm" hidden><div role="dialog" aria-label="Discard changes?" data-c="modal-confirm" data-live><strong>Discard changes?</strong><p>This cannot be undone.</p><span class="row"><button type="button" class="ghost" data-close tabindex="0">Cancel</button></span></div></div></div></div><h3 class="tok" style="margin:24px 0 8px">dropdown-menu <span style="color:var(--s-mute)">(dropdown)</span></h3><div class="matrix"><table><tr><th>default</th><th>hover</th><th>active</th><th>focus</th><th>disabled</th><th>loading</th><th>error</th></tr><tr><td><div class="stage"><button type="button" data-c="dropdown-menu" data-state="default" data-static tabindex="-1" aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button></div></td><td><div class="stage"><button type="button" data-c="dropdown-menu" data-state="hover" data-static tabindex="-1" aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button></div></td><td><div class="stage"><button type="button" data-c="dropdown-menu" data-state="active" data-static tabindex="-1" aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button></div></td><td><div class="stage"><button type="button" data-c="dropdown-menu" data-state="focus" data-static tabindex="-1" aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button></div></td><td><div class="stage"><button type="button" data-c="dropdown-menu" data-state="disabled" data-static tabindex="-1" disabled aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button></div></td><td><div class="stage"><button type="button" data-c="dropdown-menu" data-state="loading" data-static tabindex="-1" aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button></div></td><td><div class="stage"><button type="button" data-c="dropdown-menu" data-state="error" data-static tabindex="-1" aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button></div></td></tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage"><div class="dd"><button type="button" data-c="dropdown-menu" data-live aria-haspopup="listbox" aria-expanded="false">Sort by ▾</button><ul role="listbox" hidden><li role="option">Newest</li><li role="option">Oldest</li><li role="option">Name</li></ul></div></div></div></section>
+<section id="s5"><h2>05 — Contrast</h2><table><tr><th>Pair</th><th>Used by</th><th>light</th><th>dark</th></tr><tr><td class="tok">color.on-accent on color.accent</td><td class="mono" style="color:var(--s-mute)">button-primary/default, button-primary/active, button-primary/focus, button-primary/loading</td><td class="v" data-pair="color.on-accent on color.accent" data-theme-of="light" data-ratio="6.06">light: 6.06:1 AA</td><td class="v" data-pair="color.on-accent on color.accent" data-theme-of="dark" data-ratio="8.12">dark: 8.12:1 AAA</td></tr><tr><td class="tok">color.on-accent on color.text</td><td class="mono" style="color:var(--s-mute)">button-primary/hover</td><td class="v" data-pair="color.on-accent on color.text" data-theme-of="light" data-ratio="18.1">light: 18.1:1 AAA</td><td class="v" data-pair="color.on-accent on color.text" data-theme-of="dark" data-ratio="16.58">dark: 16.58:1 AAA</td></tr><tr><td class="tok">color.on-disabled on color.disabled</td><td class="mono" style="color:var(--s-mute)">button-primary/disabled, input-text/disabled, card-basic/disabled, dropdown-menu/disabled</td><td class="v" data-pair="color.on-disabled on color.disabled" data-theme-of="light" data-ratio="4.33">light: 4.33:1 AA-large</td><td class="v" data-pair="color.on-disabled on color.disabled" data-theme-of="dark" data-ratio="4.66">dark: 4.66:1 AA</td></tr><tr><td class="tok">color.text on color.raised</td><td class="mono" style="color:var(--s-mute)">input-text/default, input-text/hover, input-text/focus, input-text/loading, input-text/error, card-basic/default, card-basic/hover, card-basic/focus, card-basic/loading, card-basic/error, modal-confirm/default, modal-confirm/focus, modal-confirm/loading, modal-confirm/error, dropdown-menu/default, dropdown-menu/hover, dropdown-menu/focus, dropdown-menu/loading, dropdown-menu/error</td><td class="v" data-pair="color.text on color.raised" data-theme-of="light" data-ratio="18.1">light: 18.1:1 AAA</td><td class="v" data-pair="color.text on color.raised" data-theme-of="dark" data-ratio="15.08">dark: 15.08:1 AAA</td></tr><tr><td class="tok">color.surface on color.text</td><td class="mono" style="color:var(--s-mute)">toast-info/default</td><td class="v" data-pair="color.surface on color.text" data-theme-of="light" data-ratio="16.59">light: 16.59:1 AAA</td><td class="v" data-pair="color.surface on color.text" data-theme-of="dark" data-ratio="16.58">dark: 16.58:1 AAA</td></tr><tr><td class="tok">color.surface on color.danger</td><td class="mono" style="color:var(--s-mute)">toast-info/error</td><td class="v" data-pair="color.surface on color.danger" data-theme-of="light" data-ratio="7.2">light: 7.2:1 AAA</td><td class="v" data-pair="color.surface on color.danger" data-theme-of="dark" data-ratio="8.54">dark: 8.54:1 AAA</td></tr><tr><td class="tok">color.text on color.surface</td><td class="mono" style="color:var(--s-mute)">dropdown-menu/active</td><td class="v" data-pair="color.text on color.surface" data-theme-of="light" data-ratio="16.59">light: 16.59:1 AAA</td><td class="v" data-pair="color.text on color.surface" data-theme-of="dark" data-ratio="16.58">dark: 16.58:1 AAA</td></tr></table></section>
+<section id="s6"><h2>06 — Responsive preview</h2><div class="frame" style="width:1200px;max-width:100%"><div class="lay"><div>A</div><div>B</div><div>C</div></div></div></section>
+
+<section id="s7"><h2>07 — Machine-readable contract</h2><p>The JSON below is the source of truth for this sheet. Coding agents read it, not the markup. Check <code>approval.status</code> first.</p></section>
+<script type="application/json" id="design-tokens">
+{
+  "schemaVersion": 1,
+  "kind": "design-spec",
+  "meta": {
+    "name": "Example product",
+    "version": "0.1.0",
+    "contract": null,
+    "note": "Neutral starting values. Replace with the project's own tokens; do not ship these as a design."
+  },
+  "approval": {
+    "status": "pending",
+    "by": null,
+    "at": null,
+    "quote": null
+  },
+  "color": {
+    "color.surface": {
+      "light": "#f6f5f1",
+      "dark": "#121212"
+    },
+    "color.raised": {
+      "light": "#ffffff",
+      "dark": "#1c1c1c"
+    },
+    "color.text": {
+      "light": "#161616",
+      "dark": "#f2f1ed"
+    },
+    "color.muted": {
+      "light": "#5c5c57",
+      "dark": "#a8a8a2"
+    },
+    "color.line": {
+      "light": "#d6d4cc",
+      "dark": "#3a3a37"
+    },
+    "color.accent": {
+      "light": "#b4351c",
+      "dark": "#ff8a6b"
+    },
+    "color.on-accent": {
+      "light": "#ffffff",
+      "dark": "#121212"
+    },
+    "color.danger": {
+      "light": "#a31515",
+      "dark": "#ff8f8f"
+    },
+    "color.disabled": {
+      "light": "#e9e7e0",
+      "dark": "#262624"
+    },
+    "color.on-disabled": {
+      "light": "#6b6b66",
+      "dark": "#8f8f89"
+    }
+  },
+  "type": {
+    "families": {
+      "sans": "\"Avenir Next\", \"Helvetica Neue\", Helvetica, Arial, \"PingFang TC\", \"Noto Sans TC\", sans-serif",
+      "mono": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "scale": [
+      {
+        "token": "type.display",
+        "size": 40,
+        "lineHeight": 44,
+        "weight": 600,
+        "tracking": -0.02,
+        "family": "sans"
+      },
+      {
+        "token": "type.title",
+        "size": 24,
+        "lineHeight": 30,
+        "weight": 600,
+        "tracking": -0.01,
+        "family": "sans"
+      },
+      {
+        "token": "type.body",
+        "size": 16,
+        "lineHeight": 24,
+        "weight": 400,
+        "tracking": 0,
+        "family": "sans"
+      },
+      {
+        "token": "type.label",
+        "size": 13,
+        "lineHeight": 18,
+        "weight": 500,
+        "tracking": 0.02,
+        "family": "sans"
+      }
+    ]
+  },
+  "space": {
+    "space.1": 4,
+    "space.2": 8,
+    "space.3": 12,
+    "space.4": 16,
+    "space.6": 24,
+    "space.8": 32
+  },
+  "radius": {
+    "radius.sm": 2,
+    "radius.md": 4
+  },
+  "motion": {
+    "duration.fast": "120ms",
+    "duration.base": "200ms",
+    "ease.out": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  "breakpoints": {
+    "sm": 480,
+    "md": 768,
+    "lg": 1200
+  },
+  "components": [
+    {
+      "id": "button-primary",
+      "type": "button",
+      "label": "Save changes",
+      "states": {
+        "default": {
+          "background": "{color.accent}",
+          "color": "{color.on-accent}",
+          "border": "1px solid {color.accent}",
+          "border-radius": "{radius.sm}",
+          "padding": "0 {space.4}",
+          "height": "40px",
+          "transition": "background {duration.fast} {ease.out}"
+        },
+        "hover": {
+          "background": "{color.text}",
+          "border": "1px solid {color.text}"
+        },
+        "active": {
+          "transform": "translateY(1px)"
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
+        "disabled": {
+          "background": "{color.disabled}",
+          "color": "{color.on-disabled}",
+          "border": "1px solid {color.line}"
+        },
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "na": "Buttons report errors in the field or toast that caused them."
+        }
+      }
+    },
+    {
+      "id": "input-text",
+      "type": "input",
+      "label": "Email",
+      "states": {
+        "default": {
+          "background": "{color.raised}",
+          "color": "{color.text}",
+          "border": "1px solid {color.line}",
+          "border-radius": "{radius.sm}",
+          "padding": "0 {space.3}",
+          "height": "40px"
+        },
+        "hover": {
+          "border": "1px solid {color.muted}"
+        },
+        "active": {
+          "na": "Text fields have no pressed state; focus covers typing."
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "1px"
+        },
+        "disabled": {
+          "background": "{color.disabled}",
+          "color": "{color.on-disabled}"
+        },
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
+      }
+    },
+    {
+      "id": "card-basic",
+      "type": "card",
+      "label": "Card title",
+      "states": {
+        "default": {
+          "background": "{color.raised}",
+          "color": "{color.text}",
+          "border": "1px solid {color.line}",
+          "border-radius": "{radius.md}",
+          "padding": "{space.4}"
+        },
+        "hover": {
+          "border": "1px solid {color.muted}"
+        },
+        "active": {
+          "na": "Cards are not pressable in this example."
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
+        "disabled": {
+          "color": "{color.on-disabled}",
+          "background": "{color.disabled}"
+        },
+        "loading": {
+          "opacity": "0.6"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
+      }
+    },
+    {
+      "id": "toast-info",
+      "type": "toast",
+      "label": "Changes saved",
+      "states": {
+        "default": {
+          "background": "{color.text}",
+          "color": "{color.surface}",
+          "border-radius": "{radius.sm}",
+          "padding": "{space.3} {space.4}"
+        },
+        "hover": {
+          "na": "Toasts do not react to hover."
+        },
+        "active": {
+          "na": "Toasts are not pressable."
+        },
+        "focus": {
+          "na": "Toasts do not take focus; they are announced politely."
+        },
+        "disabled": {
+          "na": "A toast is either shown or not."
+        },
+        "loading": {
+          "na": "Use a button or field loading state instead."
+        },
+        "error": {
+          "background": "{color.danger}",
+          "color": "{color.surface}"
+        }
+      }
+    },
+    {
+      "id": "modal-confirm",
+      "type": "modal",
+      "label": "Discard changes?",
+      "states": {
+        "default": {
+          "background": "{color.raised}",
+          "color": "{color.text}",
+          "border": "1px solid {color.line}",
+          "border-radius": "{radius.md}",
+          "padding": "{space.6}"
+        },
+        "hover": {
+          "na": "Dialogs do not react to hover."
+        },
+        "active": {
+          "na": "Dialogs are not pressable."
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
+        "disabled": {
+          "na": "A dialog is either open or closed."
+        },
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
+      }
+    },
+    {
+      "id": "dropdown-menu",
+      "type": "dropdown",
+      "label": "Sort by",
+      "states": {
+        "default": {
+          "background": "{color.raised}",
+          "color": "{color.text}",
+          "border": "1px solid {color.line}",
+          "border-radius": "{radius.sm}",
+          "padding": "0 {space.3}",
+          "height": "40px"
+        },
+        "hover": {
+          "border": "1px solid {color.muted}"
+        },
+        "active": {
+          "background": "{color.surface}"
+        },
+        "focus": {
+          "outline": "2px solid {color.text}",
+          "outline-offset": "2px"
+        },
+        "disabled": {
+          "background": "{color.disabled}",
+          "color": "{color.on-disabled}"
+        },
+        "loading": {
+          "opacity": "0.7"
+        },
+        "error": {
+          "border": "1px solid {color.danger}"
+        }
+      }
+    }
+  ]
+}
+</script>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement,tip=$('.tip');
+const toggle=(btn,fn)=>btn&&btn.addEventListener('click',()=>{const on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on);fn(on)});
+toggle($('#t-theme'),on=>root.dataset.theme=on?'dark':'light');
+toggle($('#t-grid'),on=>root.classList.toggle('grid-on',on));
+toggle($('#t-inspect'),on=>root.classList.toggle('inspect',on));
+$$('[data-w]').forEach(b=>b.addEventListener('click',()=>{$('.frame').style.width=b.dataset.w+'px'}));
+$$('.swatch').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard?.writeText(b.dataset.copy);b.querySelector('.hint').textContent='copied'}));
+const lum=c=>{const[r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const nums=s=>(s.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+document.addEventListener('mouseover',e=>{
+ if(!root.classList.contains('inspect'))return;const el=e.target.closest('[data-c]');if(!el){tip.style.display='none';return}
+ const cs=getComputedStyle(el),r=el.getBoundingClientRect(),f=nums(cs.color),b=nums(cs.backgroundColor);
+ const L=[lum(f),lum(b)].sort((x,y)=>y-x),cr=((L[0]+.05)/(L[1]+.05)).toFixed(2);
+ const aria=[...el.attributes].filter(a=>a.name.startsWith('aria-')||a.name==='role').map(a=>a.name+'="'+a.value+'"').join(' ')||'none';
+ tip.textContent=el.dataset.c+(el.dataset.state?' / '+el.dataset.state:'')+'\nsize '+Math.round(r.width)+' x '+Math.round(r.height)+'\npadding '+cs.padding+'\nradius '+cs.borderRadius+'\nfont '+cs.fontSize+'/'+cs.lineHeight+' '+cs.fontWeight+'\ncontrast '+cr+':1 (text on background)\naria '+aria;
+ tip.style.display='block';tip.style.left=Math.min(innerWidth-260,r.left)+'px';tip.style.top=Math.min(innerHeight-130,r.bottom+8)+'px';
+});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-static]');if(s)e.preventDefault()},true);
+$$('[data-live][data-c]').forEach(el=>{
+ if(el.tagName==='BUTTON'&&!el.hasAttribute('aria-haspopup')&&!el.hasAttribute('data-close'))el.addEventListener('click',()=>{if(el.closest('.overlay'))return;el.classList.add('is-loading');el.setAttribute('aria-busy','true');setTimeout(()=>{el.classList.remove('is-loading');el.removeAttribute('aria-busy')},1200)});
+ if(el.tagName==='INPUT'){const m=$('.msg',el.closest('label'));const v=()=>{const bad=!/.+@.+\..+/.test(el.value);el.toggleAttribute('aria-invalid',bad);if(bad)el.setAttribute('aria-invalid','true');m.textContent=bad?'Enter a valid address.':'';m.hidden=!bad};el.addEventListener('blur',v);el.addEventListener('input',()=>{if(el.hasAttribute('aria-invalid'))v()})}
+ if(el.hasAttribute('aria-haspopup')){const ul=el.parentElement.querySelector('ul');el.addEventListener('click',()=>{const open=ul.hidden;ul.hidden=!open;el.setAttribute('aria-expanded',open)});ul.addEventListener('click',()=>{ul.hidden=true;el.setAttribute('aria-expanded','false')})}
+});
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{const o=$('#ov-'+b.dataset.open);o.hidden=false;$('[data-close]',o).focus();o.onkeydown=ev=>{if(ev.key==='Escape')close()};const close=()=>{o.hidden=true;b.focus()};$('[data-close]',o).onclick=close;o.onclick=ev=>{if(ev.target===o)close()}}));
+$$('[data-toast]').forEach(b=>b.addEventListener('click',()=>{const s=$('#ts-'+b.dataset.toast);s.replaceChildren($('#tt-'+b.dataset.toast).content.cloneNode(true));setTimeout(()=>s.replaceChildren(),2500)}));
+})();
+</script>
+</body></html>

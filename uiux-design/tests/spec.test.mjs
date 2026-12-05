@@ -149,3 +149,18 @@ test("optional selected state and review notes are validated and shown", () => {
   s.openQuestions = [{ rule: "no id" }];
   assert.match(validate(s).errors.join("\n"), /openQuestions must be a list/);
 });
+
+test("the checked-in example sheet is up to date with the example JSON", () => {
+  const file = new URL("../assets/examples/design-spec.example.html", import.meta.url);
+  assert.equal(
+    fs.readFileSync(file, "utf8"),
+    build(example()),
+    "Regenerate: node uiux-design/scripts/spec.mjs build uiux-design/assets/defaults/design-spec.example.json uiux-design/assets/examples/design-spec.example.html",
+  );
+});
+
+test("generated markup keeps quotes inside attributes escaped", () => {
+  const html = build(example());
+  for (const m of html.matchAll(/ style="([^"]*)"(.)/g)) assert.match(m[2], /[ >/]/, `style attribute broken: ${m[1]}`);
+  assert.match(html, /style="font:600 40px\/44px &quot;Avenir Next&quot;/);
+});
