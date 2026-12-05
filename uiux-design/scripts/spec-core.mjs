@@ -1,3 +1,4 @@
+import { crowdedPadding } from "./geometry-core.mjs";
 // Design spec sheet: one JSON is the source of truth, the single-file HTML is generated from it.
 // Pure functions only (no file or network access) so they are easy to test.
 
@@ -116,6 +117,16 @@ export function validate(spec) {
     ids.add(c.id);
     if (!TYPES.includes(c.type)) err(`${where}: type must be one of ${TYPES.join(", ")}`);
     if (typeof c.label !== "string" || !c.label) err(`${where}: label required`);
+    const numeric = (v) =>
+      typeof v === "string" ? v.replace(REF, (_, t) => `${spec.space?.[t] ?? spec.radius?.[t] ?? NaN}px`) : v;
+    const d = c.states?.default;
+    const hit =
+      d &&
+      crowdedPadding({ radius: numeric(d["border-radius"]), padding: numeric(d.padding), height: numeric(d.height) });
+    if (hit)
+      warnings.push(
+        `component ${c.id}: side padding ${hit.inline}px is tight for a ${hit.effective}px effective radius (aim for ${hit.min}px or more)`,
+      );
     for (const k of Object.keys(c.states ?? {}))
       if (!ALL_STATES.includes(k)) err(`${where}: unknown state "${k}" (allowed: ${ALL_STATES.join(", ")})`);
     for (const s of statesOf(c)) {

@@ -253,3 +253,20 @@ test("check ignores comments, compiled output, generics and spread props", () =>
     fs.rmSync(p.root, { recursive: true, force: true });
   }
 });
+
+test("check flags padding that crowds a corner radius", () => {
+  const p = project();
+  try {
+    fs.writeFileSync(
+      path.join(p.root, "a.css"),
+      ".pill { height: 40px; border-radius: 999px; padding: 0 8px; }\n.ok { height: 40px; border-radius: 999px; padding: 0 20px; }\n.small { border-radius: 4px; padding: 2px 4px; }\n.round { border-radius: 50%; padding: 0; width: 40px; height: 40px; }\n.big { border-radius: 24px; padding: 8px 12px; }\n",
+    );
+    const f = JSON.parse(p.run("check", "--json").stdout).findings.find((x) => x.id === "radius-crowds-content");
+    assert.deepEqual(
+      f.where.map((w) => w.line),
+      [1, 5],
+    );
+  } finally {
+    fs.rmSync(p.root, { recursive: true, force: true });
+  }
+});

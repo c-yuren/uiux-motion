@@ -164,3 +164,19 @@ test("generated markup keeps quotes inside attributes escaped", () => {
   for (const m of html.matchAll(/ style="([^"]*)"(.)/g)) assert.match(m[2], /[ >/]/, `style attribute broken: ${m[1]}`);
   assert.match(html, /style="font:600 40px\/44px &quot;Avenir Next&quot;/);
 });
+
+test("spec validation warns when padding crowds the radius", () => {
+  const s = example();
+  const d = s.components[0].states.default;
+  d["border-radius"] = "{radius.sm}";
+  assert.doesNotMatch(validate(s).warnings.join("\n"), /tight for/);
+  s.radius["radius.pill"] = 999;
+  d["border-radius"] = "{radius.pill}";
+  d.padding = "0 {space.2}";
+  assert.match(
+    validate(s).warnings.join("\n"),
+    /button-primary: side padding 8px is tight for a 20px effective radius \(aim for 15px or more\)/,
+  );
+  d.padding = "0 {space.6}";
+  assert.doesNotMatch(validate(s).warnings.join("\n"), /tight for/);
+});

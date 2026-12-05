@@ -1,3 +1,4 @@
+import { crowdedPadding } from "./geometry-core.mjs";
 import { tags } from "./inspect-mobile.mjs";
 // Additional deterministic checks: contrast, labels and icon-only buttons on the web, plus mobile/desktop toolkits.
 // Each rule only reports a candidate; a human or a real render decides whether it is a problem.
@@ -117,6 +118,22 @@ export function extraRules(files, add) {
             file,
             lineOf(text, m.index),
           );
+      for (const rule of text.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+        const get = (name) => rule[2].match(new RegExp(`(?:^|;|\\s)${name}\\s*:\\s*([^;}]+)`, "i"))?.[1];
+        const hit = crowdedPadding({ radius: get("border-radius"), padding: get("padding"), height: get("height") });
+        if (hit)
+          add(
+            "radius-crowds-content",
+            {
+              severity: "nice-to-have",
+              title: "Padding is tight against the corner radius",
+              why: `Side padding (${hit.inline}px) is less than three quarters of the effective radius (${hit.effective}px), so text or an icon hugs the curve and looks off-centre.`,
+              fix: `Raise side padding to about ${hit.min}px or more, or reduce the radius. See modules/visual/geometry.md.`,
+            },
+            file,
+            lineOf(text, rule.index + rule[0].indexOf("{")),
+          );
+      }
       if (/\.(html|vue|svelte|tsx|jsx)$/i.test(file)) {
         for (const t of tags(text, "input")) {
           const attrs = t.attrs;
