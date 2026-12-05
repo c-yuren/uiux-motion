@@ -1,9 +1,9 @@
 // Radius against padding: does the text or icon inside a rounded control clear the curve?
-const px = (v) => {
+export const px = (v) => {
   const m = /^(-?\d*\.?\d+)(px)?$/.exec(String(v).trim());
   return m ? Number(m[1]) : NaN;
 };
-const paddingInline = (value) => {
+export const paddingInline = (value) => {
   const n = String(value).trim().split(/\s+/).map(px);
   if (!n.length || n.length > 4 || n.some(Number.isNaN)) return NaN;
   return n.length === 4 ? Math.min(n[1], n[3]) : n.length === 1 ? n[0] : n[1];

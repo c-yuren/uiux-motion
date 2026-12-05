@@ -139,7 +139,7 @@ test("optional selected state and review notes are validated and shown", () => {
   assert.deepEqual(checkHtml(html).errors, []);
   const noNotes = build(example());
   assert.doesNotMatch(noNotes, /<th>selected<\/th>/);
-  assert.match(noNotes, /07 — Machine-readable contract/);
+  assert.match(noNotes, /08 — Machine-readable contract/);
   s.components[0].states.pressed = { opacity: "0.5" };
   assert.match(validate(s).errors.join("\n"), /unknown state "pressed"/);
   s.components[0].states.pressed = undefined;
@@ -179,4 +179,23 @@ test("spec validation warns when padding crowds the radius", () => {
   );
   d.padding = "0 {space.6}";
   assert.doesNotMatch(validate(s).warnings.join("\n"), /tight for/);
+});
+
+test("shape section is derived from tokens and verified by check", () => {
+  const html = build(example());
+  assert.match(html, /Radius against side padding/);
+  assert.match(html, /data-geo-row="pill \(counter-example\)" data-eff="20" data-inline="8" data-status="tight"/);
+  assert.match(html, /data-geo-row="radius.sm" data-eff="2" data-inline="16" data-status="ok"/);
+  assert.match(html, /data-geo-nest data-outer="16" data-padding="8" data-inner="8"/);
+  assert.deepEqual(checkHtml(html).errors, []);
+  const flipped = html.replace(
+    'data-eff="20" data-inline="16" data-status="ok"',
+    'data-eff="20" data-inline="16" data-status="tight"',
+  );
+  assert.match(checkHtml(flipped).errors.join("\n"), /Shape row pill differs/);
+  const nest = html.replace('data-inner="8"', 'data-inner="3"');
+  assert.match(checkHtml(nest).errors.join("\n"), /Nested radius figures differ/);
+  const s = example();
+  s.components = s.components.filter((c) => c.type !== "button");
+  assert.doesNotMatch(build(s), /Radius against side padding/);
 });

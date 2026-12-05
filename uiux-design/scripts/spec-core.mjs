@@ -1,3 +1,4 @@
+import { geometryModel, geometryHtml } from "./spec-geometry.mjs";
 import { crowdedPadding } from "./geometry-core.mjs";
 // Design spec sheet: one JSON is the source of truth, the single-file HTML is generated from it.
 // Pure functions only (no file or network access) so they are easy to test.
@@ -290,7 +291,7 @@ th{font:600 11px var(--s-mono);letter-spacing:.06em;text-transform:uppercase;col
 .swatch{border:1px solid var(--s-line);padding:0;background:transparent;color:var(--s-fg);text-align:left;cursor:pointer;font:inherit}
 .swatch .chip{height:72px;border-bottom:1px solid var(--s-line)}.swatch .info{padding:8px 10px;display:grid;gap:2px}
 .matrix{overflow-x:auto}.matrix td,.matrix th{padding:12px 12px 12px 0;min-width:130px}
-button[data-c]{white-space:nowrap}.matrix td,.matrix th{min-width:150px}.na{color:var(--s-mute);font-size:12px;max-width:150px}
+button[data-c]{white-space:nowrap}.matrix td,.matrix th{min-width:150px}.note{color:var(--s-mute);font-size:13px;margin:0 0 12px}.na{color:var(--s-mute);font-size:12px;max-width:150px}
 .live{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:16px 0 0;border-bottom:1px solid var(--s-line)}
 .fld{display:grid;gap:4px;font-size:13px}.fld input{width:100%;min-width:0}.matrix .fld{width:150px}.msg{color:var(--color-danger);font-size:12px}
 .row{display:flex;gap:8px;margin-top:8px}.ghost{background:transparent;border:1px solid currentColor;color:inherit;padding:4px 10px;cursor:pointer}
@@ -422,15 +423,37 @@ export function build(spec) {
     ["Locked (do not change)", spec.locked, false],
     ["Not shown by this sheet", spec.unsupportedByThisSheet, false],
   ].filter(([, items]) => items?.length);
-  const notes = noteBlocks.length
-    ? section(
-        7,
-        "Review notes",
-        noteBlocks.map(([t, items, o]) => `<h3 class="tok">${t}</h3>${list(items, o)}`).join(""),
-      )
-    : "";
+  const noteBody = noteBlocks.map(([t, items, o]) => `<h3 class="tok">${t}</h3>${list(items, o)}`).join("");
   const bps = Object.entries(spec.breakpoints ?? {});
   const a = spec.approval;
+  const geo = geometryModel(spec);
+  const sections = [
+    ["Colour", `<div class="sw">${swatches}</div>`],
+    [
+      "Type",
+      `<table><tr><th>Token</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Sample</th></tr>${typeRows}</table>`,
+    ],
+    [
+      "Space, radius, motion",
+      `<table><tr><th>Token</th><th>Value</th></tr>${kv(spec.space, "px")}${kv(spec.radius, "px")}${kv(spec.motion, "")}</table>`,
+    ],
+    ...(geo ? [["Shape and radius", geometryHtml(spec, geo)]] : []),
+    ["Components and states", matrix],
+    [
+      "Contrast",
+      `<table><tr><th>Pair</th><th>Used by</th>${themes.map((t) => `<th>${t}</th>`).join("")}</tr>${contrastRows}</table>`,
+    ],
+    [
+      "Responsive preview",
+      `<div class="frame" style="width:${spec.breakpoints?.lg ?? 1200}px;max-width:100%"><div class="lay"><div>A</div><div>B</div><div>C</div></div></div>`,
+    ],
+    ...(noteBlocks.length ? [["Review notes", noteBody]] : []),
+    [
+      "Machine-readable contract",
+      `<p>The JSON below is the source of truth for this sheet. Coding agents read it, not the markup. Check <code>approval.status</code> first.</p>`,
+    ],
+  ];
+  const body = sections.map(([t, b], i) => section(i + 1, t, b)).join("\n");
   const html = `<!doctype html>
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(spec.meta.name)} — design spec</title>
@@ -442,14 +465,7 @@ export function build(spec) {
 ${a.status === "approved" ? `<p class="mono">by ${esc(a.by)} · ${esc(a.at)}</p>` : ""}</div></header>
 ${a.status === "approved" ? "" : `<p class="gate"><strong>Gate:</strong> this spec is not approved. Do not start implementation until <code>approval.status</code> in the embedded JSON is <code>approved</code> with the user's own words recorded.</p>`}
 <nav class="bar" aria-label="Sheet tools"><button class="sheet-btn" id="t-theme" aria-pressed="false"${themes.length > 1 ? "" : " disabled"}>Dark</button><button class="sheet-btn" id="t-grid" aria-pressed="false">Show Grid</button><button class="sheet-btn" id="t-inspect" aria-pressed="false">Inspect Specs</button>${bps.map(([k, v]) => `<button class="sheet-btn" data-w="${v}">${k} ${v}</button>`).join("")}</nav>
-${section(1, "Colour", `<div class="sw">${swatches}</div>`)}
-${section(2, "Type", `<table><tr><th>Token</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Sample</th></tr>${typeRows}</table>`)}
-${section(3, "Space, radius, motion", `<table><tr><th>Token</th><th>Value</th></tr>${kv(spec.space, "px")}${kv(spec.radius, "px")}${kv(spec.motion, "")}</table>`)}
-${section(4, "Components and states", matrix)}
-${section(5, "Contrast", `<table><tr><th>Pair</th><th>Used by</th>${themes.map((t) => `<th>${t}</th>`).join("")}</tr>${contrastRows}</table>`)}
-${section(6, "Responsive preview", `<div class="frame" style="width:${spec.breakpoints?.lg ?? 1200}px;max-width:100%"><div class="lay"><div>A</div><div>B</div><div>C</div></div></div>`)}
-${notes}
-${section(noteBlocks.length ? 8 : 7, "Machine-readable contract", `<p>The JSON below is the source of truth for this sheet. Coding agents read it, not the markup. Check <code>approval.status</code> first.</p>`)}
+${body}
 <script type="application/json" id="design-tokens">
 ${json}
 </script>
@@ -506,6 +522,21 @@ export function checkHtml(html) {
     else if (row.results[theme].ratio !== Number(ratio))
       errors.push(`Contrast ${name} (${theme}) shows ${ratio} but should be ${row.results[theme].ratio}`);
   }
+  const geo = geometryModel(spec);
+  const rowsOnPage = [
+    ...html.matchAll(/data-geo-row="([^"]+)" data-eff="([\d.]+)" data-inline="([\d.]+)" data-status="(\w+)"/g),
+  ];
+  if (geo) {
+    if (rowsOnPage.length !== geo.rows.length) errors.push("Shape section rows do not match the JSON");
+    for (const [, id, eff, inline, status] of rowsOnPage) {
+      const want = geo.rows.find((r) => r.id.replace(/&/g, "&amp;") === id);
+      if (!want || String(want.eff) !== eff || String(want.inline) !== inline || want.status !== status)
+        errors.push(`Shape row ${id} differs from the JSON (${eff}/${inline}/${status})`);
+    }
+    const nest = html.match(/data-geo-nest data-outer="([\d.]+)" data-padding="([\d.]+)" data-inner="([\d.]+)"/);
+    if (!nest || `${geo.nest.outer},${geo.nest.padding},${geo.nest.inner}` !== nest.slice(1).join(","))
+      errors.push("Nested radius figures differ from the JSON");
+  } else if (/data-geo-row=/.test(html)) errors.push("Shape section present but the JSON has no button component");
   for (const r of expected)
     for (const [t, x] of Object.entries(r.results))
       if (x.grade === "FAIL") warnings.push(`Contrast ${r.name} (${t}) is ${x.ratio}:1, below 3:1`);
