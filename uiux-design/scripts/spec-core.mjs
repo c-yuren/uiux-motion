@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { geometryModel, geometryHtml } from "./spec-geometry.mjs";
 import { crowdedPadding, nestedRadius, minPadding, borderWidth, firstRadius } from "./geometry-core.mjs";
 // Design spec sheet: one JSON is the source of truth, the single-file HTML is generated from it.
@@ -74,6 +75,24 @@ const tokenSet = (spec) =>
     ...Object.keys(spec.motion ?? {}),
   ]);
 
+// Canonical design content, independent of JSON key ordering and approval metadata.
+export function designHash(spec) {
+  const canonical = (v) => {
+    if (Array.isArray(v)) return v.map(canonical);
+    if (v && typeof v === "object")
+      return Object.fromEntries(
+        Object.keys(v)
+          .sort()
+          .map((k) => [k, canonical(v[k])]),
+      );
+    return v;
+  };
+  const { approval, ...design } = spec;
+  return createHash("sha256")
+    .update(JSON.stringify(canonical(design)))
+    .digest("hex");
+}
+
 export function validate(spec) {
   const errors = [],
     warnings = [];
@@ -86,6 +105,8 @@ export function validate(spec) {
     err("approval.status must be pending, approved or changes-requested");
   else if (ap.status === "approved" && !(ap.by && ap.at && ap.quote))
     err("An approved spec needs approval.by, approval.at and approval.quote (the user's own words)");
+  else if (ap.status === "approved" && ap.designHash !== designHash(spec))
+    err("Approval is missing or stale: reset to pending and obtain approval for the current design");
   const colors = Object.entries(spec.color ?? {});
   if (!colors.length) err("color must define at least one token");
   let withDark = 0;
@@ -311,11 +332,12 @@ header.top .meta{grid-column:9/13;text-align:right}
 section{padding:48px 0 0}
 section>h2{font-size:12px;font:600 12px var(--s-mono);letter-spacing:.08em;text-transform:uppercase;border-top:1px solid var(--s-fg);padding-top:8px;margin:0 0 24px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--s-line);vertical-align:top}
+.table-scroll{overflow-x:auto}.table-scroll:focus-visible{outline:2px solid var(--s-fg);outline-offset:2px}
 th{font:600 11px var(--s-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--s-mute)}
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .swatch{border:1px solid var(--s-line);padding:0;background:transparent;color:var(--s-fg);text-align:left;cursor:pointer;font:inherit}
 .swatch .chip{height:72px;border-bottom:1px solid var(--s-line)}.swatch .info{padding:8px 10px;display:grid;gap:2px}
-.matrix{overflow-x:auto}.matrix td,.matrix th{padding:12px 12px 12px 0;min-width:130px}
+.matrix td,.matrix th{padding:12px 12px 12px 0;min-width:130px}
 button[data-c]{white-space:nowrap}.matrix td,.matrix th{min-width:150px}.note{color:var(--s-mute);font-size:13px;margin:0 0 12px}.na{color:var(--s-mute);font-size:12px;max-width:150px}
 .live{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:16px 0 0;border-bottom:1px solid var(--s-line)}
 .fld{display:grid;gap:4px;font-size:13px}.fld input{width:100%;min-width:0}.matrix .fld{width:150px}.msg{color:var(--color-danger);font-size:12px}
@@ -332,6 +354,7 @@ button[data-c]{white-space:nowrap}.matrix td,.matrix th{min-width:150px}.note{co
 .frame{border:1px solid var(--s-fg);margin:0 auto;container-type:inline-size;transition:width 200ms;overflow:hidden}
 .lay{display:grid;gap:12px;padding:12px;grid-template-columns:repeat(12,1fr)}.lay div{border:1px solid var(--s-line);padding:12px;grid-column:span 4;font:11px var(--s-mono)}
 @container (max-width:700px){.lay div{grid-column:span 6}}@container (max-width:480px){.lay div{grid-column:span 12}}
+@media (max-width:560px){body{padding-inline:16px;overflow-wrap:anywhere}header.top h1,header.top .meta{grid-column:1/-1}header.top .meta{text-align:left}.stage{min-width:0;max-width:100%}[data-geo-icon],[data-geo-nest]{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
@@ -374,6 +397,8 @@ const baseFont = (spec) => {
 };
 const section = (n, title, body) =>
   `<section id="s${n}"><h2>${String(n).padStart(2, "0")} — ${esc(title)}</h2>${body}</section>`;
+const scrollTable = (label, rows) =>
+  `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(label)}"><table>${rows}</table></div>`;
 
 export function build(spec) {
   const { errors } = validate(spec);
@@ -430,7 +455,7 @@ export function build(spec) {
           return `<td>${st.na ? `<div class="na">n/a — ${esc(st.na)}</div>` : `<div class="stage">${markup(c, s, false)}</div>`}</td>`;
         })
         .join("");
-      return `<h3 class="tok" style="margin:24px 0 8px">${c.id} <span style="color:var(--s-mute)">(${c.type})</span></h3><div class="matrix"><table><tr>${cols.map((s) => `<th>${s}</th>`).join("")}</tr><tr>${cells}</tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage">${liveBlock(c)}</div></div>`;
+      return `<h3 class="tok" style="margin:24px 0 8px">${c.id} <span style="color:var(--s-mute)">(${c.type})</span></h3><div class="matrix table-scroll" tabindex="0" role="region" aria-label="${esc(c.label)} states"><table><tr>${cols.map((s) => `<th>${s}</th>`).join("")}</tr><tr>${cells}</tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage">${liveBlock(c)}</div></div>`;
     })
     .join("");
   const contrastRows = results
@@ -456,17 +481,26 @@ export function build(spec) {
     ["Colour", `<div class="sw">${swatches}</div>`],
     [
       "Type",
-      `<table><tr><th>Token</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Sample</th></tr>${typeRows}</table>`,
+      scrollTable(
+        "Typography tokens",
+        `<tr><th>Token</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Sample</th></tr>${typeRows}`,
+      ),
     ],
     [
       "Space, radius, motion",
-      `<table><tr><th>Token</th><th>Value</th></tr>${kv(spec.space, "px")}${kv(spec.radius, "px")}${kv(spec.motion, "")}</table>`,
+      scrollTable(
+        "Spacing, radius and motion tokens",
+        `<tr><th>Token</th><th>Value</th></tr>${kv(spec.space, "px")}${kv(spec.radius, "px")}${kv(spec.motion, "")}`,
+      ),
     ],
     ...(geo ? [["Shape and radius", geometryHtml(spec, geo)]] : []),
     ["Components and states", matrix],
     [
       "Contrast",
-      `<table><tr><th>Pair</th><th>Used by</th>${themes.map((t) => `<th>${t}</th>`).join("")}</tr>${contrastRows}</table>`,
+      scrollTable(
+        "Contrast results",
+        `<tr><th>Pair</th><th>Used by</th>${themes.map((t) => `<th>${t}</th>`).join("")}</tr>${contrastRows}`,
+      ),
     ],
     [
       "Responsive preview",
@@ -565,11 +599,18 @@ export function checkHtml(html) {
   for (const r of expected)
     for (const [t, x] of Object.entries(r.results))
       if (x.grade === "FAIL") warnings.push(`Contrast ${r.name} (${t}) is ${x.ratio}:1, below 3:1`);
+  // Deterministic regeneration catches missing rows/states and injected markup.
+  if (html.replace(/\r\n/g, "\n") !== build(spec).replace(/\r\n/g, "\n"))
+    errors.push("Sheet differs from the complete generated HTML; rebuild from JSON");
   if (html.length > 400 * 1024) warnings.push("Sheet is larger than 400 KB");
   return { errors, warnings, spec };
 }
 
 export function approve(spec, { by, quote, at }) {
-  if (!by || !quote) throw Error("approve needs --by and --quote (the user's own words)");
-  return { ...spec, approval: { status: "approved", by, at, quote } };
+  if (typeof by !== "string" || !by.trim() || typeof quote !== "string" || !quote.trim())
+    throw Error("approve needs --by and --quote (the user's own words)");
+  const pending = { ...spec, approval: { status: "pending" } };
+  const result = validate(pending);
+  if (result.errors.length) throw Error(result.errors.join("\n"));
+  return { ...spec, approval: { status: "approved", by, at, quote, designHash: designHash(spec) } };
 }

@@ -38,6 +38,9 @@ test("narrow loading, duplicate reuse and invalid inputs", () => {
   const a = plan({ relevance: "direct", domains: ["motion"], alreadyActive: true });
   assert.ok(a.reuseActiveSession);
   assert.ok(!a.readPlan.includes("modules/visual/guide.md"));
+  const reused = plan({ relevance: "direct", domains: ["motion"], loadedPaths: [a.readPlan[0]] });
+  assert.deepEqual(reused.requiredPaths, a.readPlan);
+  assert.deepEqual(reused.readPlan, a.readPlan.slice(1));
   assert.throws(() => plan({ level: 5 }));
   assert.throws(() => resolvePreferences({ activation: { mode: "always" } }));
   assert.throws(() => plan({ domains: ["other"] }));

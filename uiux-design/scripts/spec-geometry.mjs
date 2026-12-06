@@ -66,7 +66,7 @@ export function geometryHtml(spec, m) {
   const inner = (r) => `style="${esc(`border-radius:${r}px;background:var(--color-accent);width:72px;height:40px`)}"`;
   return `<h3 class="tok">Radius against side padding (${esc(id)}, height ${m.height}px)</h3>
 <p class="note">Text must clear the curve: side padding of at least three quarters of the effective radius (the radius, capped at half the height).</p>
-<table data-geo><tr><th>Radius</th><th>Sample</th><th>Radius</th><th>Padding</th><th>Result</th></tr>${rows}</table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Radius and padding examples"><table data-geo><tr><th>Radius</th><th>Sample</th><th>Radius</th><th>Padding</th><th>Result</th></tr>${rows}</table></div>
 <h3 class="tok" style="margin-top:32px">Icon-only control</h3>
 <p class="note">Icon ≈ 50–60% of the container, centred optically.</p>
 <div class="stage" data-geo-icon data-glyph="${g}" data-size="${m.icon.size}" style="display:flex;gap:16px;align-items:center">${iconBtn(999)}${iconBtn(mdRadius)}<span class="mono">icon ${g}px in ${m.icon.size}px = ${m.icon.ratio}%</span></div>

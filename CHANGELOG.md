@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.2 — Core reliability
+
+- Unified impact analysis, idempotent invalidation, checkpoint fingerprints and safer Git path handling.
+- Protected registry decision guards; canonical design-hash approval and deterministic HTML integrity checks.
+- Evidence artifact/source fingerprints, gate-specific evidence checks, and separate integrity reporting.
+- Improved provider search, loaded-reference reuse and limited-host fallback.
+- Added regression tests and cross-platform CI matrix; release is subject to passing checks.
+- Checkpointed edits remain current when committed, and changes to the UIUX design system invalidate affected evidence.
+
 ## 1.4.1 — Description: information hierarchy
 
 - The skill description now names information hierarchy (what to emphasize, group or simplify in tables, reports and dashboards) so requests about scannable tables and report layouts trigger the skill. A quarterly KPI table query went from 1/5 to 5/5 triggers, and a customer report email query from 2/5 to 5/5.

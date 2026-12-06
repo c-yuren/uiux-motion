@@ -66,7 +66,7 @@ test("CLI recovers from a lock left by a crashed process and explains a live one
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
-test("CLI rejects stale revisions and a symlinked registry", () => {
+test("CLI rejects stale revisions and a symlinked registry", (t) => {
   const { root, run, json } = project();
   try {
     json("init");
@@ -78,7 +78,15 @@ test("CLI rejects stale revisions and a symlinked registry", () => {
     const reg = path.join(root, ".uiux", "registry.json"),
       real = path.join(root, "real.json");
     fs.renameSync(reg, real);
-    fs.symlinkSync(real, reg);
+    try {
+      fs.symlinkSync(real, reg, "file");
+    } catch (error) {
+      if (error.code === "EPERM" || error.code === "EACCES") {
+        t.diagnostic("Symlink assertion unavailable without OS permission");
+        return;
+      }
+      throw error;
+    }
     const linked = run("scope", "1", "s.json");
     assert.equal(linked.status, 1);
     assert.match(linked.stderr, /symlinked registry/);

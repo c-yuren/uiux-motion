@@ -12,6 +12,10 @@ One skill, six specialist modules, composable product/platform profiles, task in
 
 Classify relevance before loading references. L0: unrelated, stop using this skill. L1: indirect or uncertain impact, apply only entry principles and reassess. L2: targeted UI task. L3: integrated feature. L4: comprehensive design/audit. Honor explicit opt-out and scope; reuse active workflow. For configuration or activation decisions read [activation](core/activation.md) and [configuration](core/configuration.md); do not require optional CLI. Global installation never grants product-write permission. For L2–L4 continue below.
 
+## Capability fallback
+
+If only this entry file is available, continue proportionately: identify scope and authority, preserve existing functionality and design conventions, respect approved/locked/protected work, and propose alternatives before high-impact edits. Design-only and read-only tasks never grant implementation permission. Check layout, contrast, keyboard/focus, all relevant states, reduced motion and interruption when appropriate. Without project access, provide guidance or isolated proposals only. Without rendering or interaction tools, disclose incomplete verification. Do not claim that inaccessible reference files were loaded. Small adjustments do not require registry initialization; reuse references already loaded in the session.
+
 ## Load by task
 
 These short files hold the protection rules, verification gates and report formats that this entry file only summarizes. Before your first edit or report, open every file in the row for your task, even for a small task: they are brief, and skipping them is how locks and verification get missed. Add [routing](core/routing.md) and [operations](core/operations.md) for integrated or product-wide work, or when the intent is unclear.

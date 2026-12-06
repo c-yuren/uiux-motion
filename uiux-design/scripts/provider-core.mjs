@@ -6,6 +6,11 @@ export function searchResources(catalogs, query = "", options = {}) {
       .toLowerCase()
       .replace(/[-_]+/g, " ");
   const aliases = {
+    進度條: "progress bar",
+    側邊欄: "sidebar navigation",
+    收合: "collapse accordion",
+    切換: "toggle switch",
+    效果: "effect",
     進度: "progress",
     載入: "loading loader",
     動畫: "motion animation",
@@ -22,8 +27,9 @@ export function searchResources(catalogs, query = "", options = {}) {
     搜尋: "search",
   };
   let q = norm(query);
-  for (const [a, b] of Object.entries(aliases)) q = q.replaceAll(a, b);
-  const terms = q.trim().split(/\s+/).filter(Boolean);
+  for (const [a, b] of Object.entries(aliases)) q = q.replaceAll(a, " " + b + " ");
+  const words = (value) => value.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const terms = [...new Set(words(q))];
   const limit = options.limit ?? 12;
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw Error("Invalid limit");
   const results = [];
@@ -32,10 +38,24 @@ export function searchResources(catalogs, query = "", options = {}) {
     for (const x of c.items) {
       const name = norm(x.name + " " + x.id + " " + (x.alias ?? "")),
         type = norm(x.type + " " + (x.family ?? "") + " " + c.group + " " + x.path);
-      const score = terms.reduce((a, t) => a + (name.includes(t) ? 6 : type.includes(t) ? 2 : 0), 0);
+      const nameWords = new Set(words(name));
+      const score = terms.reduce(
+        (a, t) => a + (nameWords.has(t) ? 6 : name.includes(t) ? 3 : type.includes(t) ? 2 : 0),
+        0,
+      );
       if (terms.length && score === 0) continue;
-      if (options.framework === "native" && ["fluent", "astryx"].includes(c.group)) continue;
-      results.push({ ...x, provider: c.provider, group: c.group, revision: x.revision ?? c.revision, score });
+      // Group and extension describe source implementation, not proof of target compatibility.
+      const reactSource = ["fluent", "astryx"].includes(c.group) || /\.[jt]sx$/i.test(x.path);
+      if (options.framework === "react" && !reactSource) continue;
+      if (options.framework === "native" && reactSource) continue;
+      results.push({
+        ...x,
+        provider: c.provider,
+        group: c.group,
+        revision: x.revision ?? c.revision,
+        score,
+        compatibility: reactSource ? "react-web-source-review-required" : "web-source-conceptual-native-adaptation",
+      });
     }
   }
   return results

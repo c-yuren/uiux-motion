@@ -42,7 +42,7 @@ for (const name of ["LICENSE", "NOTICE"]) {
 }
 
 // SKILL.md front matter
-const skill = read("uiux-design/SKILL.md");
+const skill = read("uiux-design/SKILL.md").replace(/\r\n/g, "\n");
 const front = /^---\n([\s\S]*?)\n---/.exec(skill)?.[1] ?? "";
 if (!/^name: uiux-design$/m.test(front)) fail("SKILL.md front matter must contain 'name: uiux-design'");
 if (!/^description: .{20,}/m.test(front)) fail("SKILL.md front matter must contain a description");

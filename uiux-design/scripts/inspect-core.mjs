@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { normalizePath } from "./core.mjs";
+import { normalizePath, impactFiles, isSharedDesignPath } from "./core.mjs";
+import { createHash } from "node:crypto";
 import { extraRules } from "./inspect-extra.mjs";
 import { mobileRules, isReactNative } from "./inspect-mobile.mjs";
 import { nestingRules } from "./inspect-nesting.mjs";
@@ -277,23 +278,94 @@ const git = (root, args) => {
   }
 };
 
-/** Files changed by someone since the last time the registry was saved, plus uncommitted work. */
-export function changesSince(root) {
-  if (git(root, ["rev-parse", "--is-inside-work-tree"])?.trim() !== "true") return { git: false };
-  const prefix = normalizePath(git(root, ["rev-parse", "--show-prefix"])?.trim() ?? "");
-  const inside = (f) => !prefix || f.startsWith(prefix + "/");
-  const rel = (f) => (prefix ? f.slice(prefix.length + 1) : f);
+function sourceSnapshot(root, registry, extra, commit) {
+  const files = [
+    ...new Set([
+      ...(registry?.entities ?? []).flatMap((e) => [...(e.sourceFiles ?? []), ...(e.dependencies ?? [])]),
+      ".uiux/design-system.json",
+      ...extra,
+    ]),
+  ];
+  const base = fs.realpathSync(root);
+  const fingerprints = Object.create(null);
+  for (const file of files) {
+    try {
+      const real = fs.realpathSync(path.resolve(base, file));
+      const relative = path.relative(base, real);
+      if (relative.startsWith(".." + path.sep) || relative === ".." || path.isAbsolute(relative))
+        throw Error("Outside project");
+      const stat = fs.statSync(real);
+      if (!stat.isFile() || stat.size > 128 * 1024 * 1024) throw Error("Not a bounded regular file");
+      fingerprints[file] = createHash("sha256").update(fs.readFileSync(real)).digest("hex");
+    } catch (error) {
+      fingerprints[file] = error.code === "ENOENT" ? "missing" : null;
+    }
+  }
+  return { commit, fingerprints };
+}
+
+export function analyzeChanges(root, registry = null, extra = []) {
+  const baseline = registry?.baseline;
+  const previous = baseline?.fingerprints ?? {};
+  const inGit = git(root, ["rev-parse", "--is-inside-work-tree"])?.trim() === "true";
+  const commit = inGit ? git(root, ["rev-parse", "--verify", "HEAD"])?.trim() || null : null;
+  const prefixRaw = inGit ? git(root, ["rev-parse", "--show-prefix"]) : "";
+  const prefix = prefixRaw?.replace(/\r?\n$/, "") ?? "";
   const clean = (list) =>
     list
-      .map(normalizePath)
-      .filter(inside)
-      .map(rel)
-      .filter((f) => !f.startsWith(".uiux/"));
-  const base = git(root, ["log", "-1", "--format=%H", "--", ".uiux/registry.json"])?.trim() || null;
-  const lines = (s) => (s ?? "").split("\n").filter(Boolean);
-  const committed = base ? lines(git(root, ["diff", "--name-only", base + "..HEAD"])) : [];
-  const dirty = lines(git(root, ["status", "--porcelain", "-uall"])).map((l) => l.slice(3).replace(/^.* -> /, ""));
-  return { git: true, base, committed: clean(committed), dirty: clean(dirty) };
+      .filter((file) => file.startsWith(prefix))
+      .map((file) => file.slice(prefix.length))
+      .filter(
+        (file) => !file.startsWith(".uiux/") || (path.posix.dirname(file) === ".uiux" && isSharedDesignPath(file)),
+      );
+  const base = baseline
+    ? (baseline.commit ?? null)
+    : inGit && (git(root, ["log", "-1", "--format=%H", "--", ".uiux/registry.json"])?.trim() || null);
+  const names = (value) => (value ?? "").split("\0").filter(Boolean);
+  let committedRaw = "";
+  if (inGit && base) {
+    committedRaw = /^[0-9a-f]{40,64}$/.test(base)
+      ? git(root, ["diff", "--no-renames", "--name-only", "-z", base + "..HEAD", "--"])
+      : null;
+  } else if (commit && baseline) {
+    committedRaw = git(root, ["ls-tree", "-r", "--name-only", "-z", "HEAD"]);
+  }
+  const dirtyRaw = inGit ? git(root, ["status", "--porcelain=v1", "-z", "--no-renames", "-uall"]) : "";
+  const working = clean(names(dirtyRaw).map((line) => line.slice(3)));
+  const relevant = new Set((registry?.entities ?? []).flatMap((entity) => impactFiles(entity, working)));
+  const current = sourceSnapshot(
+    root,
+    registry,
+    [...Object.keys(previous), ...working.filter((file) => relevant.has(normalizePath(file))), ...extra],
+    commit,
+  );
+  const differs = (file) => current.fingerprints[file] == null || current.fingerprints[file] !== previous[file];
+  const committed = clean(names(committedRaw)).filter(differs);
+  const fingerprintChanges = baseline ? Object.keys(current.fingerprints).filter(differs) : [];
+  const committedSet = new Set(committed);
+  const dirty = [...new Set([...working.filter(differs), ...fingerprintChanges])].filter(
+    (file) => !committedSet.has(file),
+  );
+  return {
+    current,
+    changes: {
+      git: inGit,
+      base: base || null,
+      committed,
+      dirty,
+      working,
+      unknown:
+        (!base && !baseline) || committedRaw === null || dirtyRaw === null || prefixRaw === null || (!inGit && !!base),
+    },
+  };
+}
+
+export function changesSince(root, registry) {
+  return analyzeChanges(root, registry).changes;
+}
+
+export function changedPaths(changes) {
+  return changes.unknown ? ["*"] : [...new Set([...changes.committed, ...changes.dirty])];
 }
 
 export function projectNotes(root) {
@@ -307,11 +379,6 @@ export function projectNotes(root) {
   return out;
 }
 
-const owns = (e, f) =>
-  [...(e.sourceFiles ?? []), ...(e.dependencies ?? [])].some(
-    (y) => f === y || f.startsWith(y + "/") || y.startsWith(f + "/"),
-  );
-
 /** Which saved design entities does each changed file affect, and which are protected. */
 export function affected(registry, files) {
   const protectedLevels = new Set(["approved", "locked", "protected"]);
@@ -319,7 +386,7 @@ export function affected(registry, files) {
     .map((e) => ({
       id: e.id,
       protection: e.protection ?? "open",
-      files: files.filter((f) => owns(e, f)),
+      files: impactFiles(e, files),
       guarded: protectedLevels.has(e.protection),
     }))
     .filter((x) => x.files.length);
@@ -347,8 +414,8 @@ export function renderCheck({ scanned, truncated, findings, guards, notes, chang
       `  - ${g.id} is ${g.protection}${g.files.length ? " (" + g.files.join(", ") + ")" : ""}: ask before changing`,
     );
   if (notes.length) lines.push(`  - Read before editing: ${notes.join(", ")}`);
-  if (changes?.git && changes.dirty.length)
-    lines.push(`  - Uncommitted changes by someone else: ${changes.dirty.join(", ")} (keep them intact)`);
+  if (changes?.git && changes.working.length)
+    lines.push(`  - Uncommitted work: ${changes.working.join(", ")} (preserve existing edits)`);
   if (lines.length) out.push("Protected, handle with care", ...lines, "");
   if (!findings.length)
     out.push(
@@ -381,8 +448,8 @@ export function renderCheck({ scanned, truncated, findings, guards, notes, chang
 
 export function renderStatus({ changes, hits, notes, stale }) {
   const out = [];
-  if (!changes.git)
-    return "Not a git repository: cannot tell what changed since the last session. Treat saved checks as unverified.";
+  if (!changes.git) out.push("Not a git repository: checking registered file fingerprints only.");
+  if (changes.unknown) out.push("Baseline incomplete or unavailable; saved checks cannot be assumed current.");
   out.push(
     changes.base
       ? `Last design state was saved at commit ${changes.base.slice(0, 7)}.`
@@ -393,8 +460,9 @@ export function renderStatus({ changes, hits, notes, stale }) {
       ? `Changed since then (committed): ${changes.committed.join(", ")}`
       : "No committed changes since then.",
     changes.dirty.length
-      ? `Uncommitted changes in the working tree: ${changes.dirty.join(", ")} (not yours unless you made them; do not overwrite)`
-      : "Working tree is clean.",
+      ? `Other changes since the baseline: ${changes.dirty.join(", ")}`
+      : "No other changes since the baseline.",
+    ...(changes.working.length ? [`Uncommitted work: ${changes.working.join(", ")} (preserve existing edits)`] : []),
   );
   if (hits.length) {
     out.push("", "Saved checks that are now out of date:");

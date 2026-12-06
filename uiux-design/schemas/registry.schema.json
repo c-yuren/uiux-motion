@@ -11,6 +11,9 @@
       "type": "integer",
       "minimum": 0
     },
+    "baseline": {
+      "$ref": "#/$defs/sourceSnapshot"
+    },
     "unknownScope": {
       "type": "array",
       "items": {
@@ -31,6 +34,25 @@
     }
   },
   "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourceSnapshot": {
+      "type": "object",
+      "required": ["commit", "fingerprints"],
+      "properties": {
+        "commit": {
+          "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" }]
+        },
+        "fingerprints": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [{ "$ref": "#/$defs/sha256" }, { "const": "missing" }, { "type": "null" }]
+          }
+        }
+      }
+    },
     "id": {
       "type": "string",
       "pattern": "^[A-Za-z0-9._:%-]+$",
@@ -89,6 +111,27 @@
               },
               "description": {
                 "type": "string"
+              },
+              "type": {
+                "enum": ["source", "screenshot", "recording", "test", "trace", "manual-review"]
+              },
+              "environment": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scenario": {
+                "type": "string",
+                "minLength": 1
+              },
+              "capturedAt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "source": {
+                "$ref": "#/$defs/sourceSnapshot"
               }
             }
           }

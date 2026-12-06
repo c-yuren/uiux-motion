@@ -68,25 +68,33 @@ test("lock left by a dead process is reclaimed (JSON and legacy pid-only formats
   }
 });
 
-test("lock of a live process is stale only after the timeout", () => {
+test("lock of a live process is not reclaimed based on age", () => {
   const dir = tempDir();
   const file = path.join(dir, ".write.lock");
   try {
     fs.writeFileSync(file, JSON.stringify({ pid: process.pid, createdAt: Date.now() }));
     assert.equal(isStale(file), false);
-    assert.equal(isStale(file, Date.now() + STALE_AFTER_MS + 1000), true);
+    assert.equal(isStale(file, Date.now() + STALE_AFTER_MS + 1000), false);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("symlinked lock directory is refused", () => {
+test("symlinked lock directory is refused", (t) => {
   const dir = tempDir();
   const target = path.join(dir, "target");
   const link = path.join(dir, "link");
   try {
     fs.mkdirSync(target);
-    fs.symlinkSync(target, link);
+    try {
+      fs.symlinkSync(target, link, "junction");
+    } catch (error) {
+      if (error.code === "EPERM" || error.code === "EACCES") {
+        t.skip("OS does not permit symlink creation");
+        return;
+      }
+      throw error;
+    }
     assert.throws(() => withLock(link, () => {}), /symlinked/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

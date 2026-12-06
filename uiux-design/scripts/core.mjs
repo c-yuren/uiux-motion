@@ -11,16 +11,19 @@ export function normalizePath(x) {
   return x
     .replace(/\\/g, "/")
     .replace(/\/{2,}/g, "/")
-    .replace(/^(\.\/)+/, "")
+    .replace(/(^|\/)(?:\.\/)+/g, "$1")
+    .replace(/\/\.$/, "")
     .replace(/(.)\/+$/, "$1");
 }
 
 export function paths(x) {
   if (
     !Array.isArray(x) ||
-    x.some(
-      (v) => !nonempty(v) || v.startsWith("/") || v.includes("\\") || v.includes(":") || v.split("/").includes(".."),
-    )
+    x.some((v) => {
+      if (!nonempty(v)) return true;
+      const n = normalizePath(v);
+      return !n || n === "." || n.startsWith("/") || n.includes(":") || n.includes("\0") || n.split("/").includes("..");
+    })
   )
     throw Error("Invalid project-relative paths");
   return [...new Set(x.map(normalizePath))];
@@ -114,7 +117,15 @@ export function addEntity(r, expected, entity) {
   requireRevision(r, expected);
   const e = normalizeEntity(entity);
   if (r.entities.some((x) => x.id === e.id)) throw Error("Duplicate entity ID");
+  for (const check of e.checks) guardDecision(e, check);
   return { ...r, revision: r.revision + 1, entities: [...r.entities, e] };
+}
+
+// Protected entities can be audited; proposals are not executable decisions.
+function guardDecision(entity, check, previous = null) {
+  if (!["approved", "locked", "protected"].includes(entity.protection)) return;
+  if (check.decision !== (previous?.decision ?? null) && check.decision !== null && check.decision !== "keep")
+    throw Error("Protected entity: record a proposal, not a changed implementation decision");
 }
 
 export function patchCheck(r, expected, entityId, checkId, patch) {
@@ -132,13 +143,7 @@ export function patchCheck(r, expected, entityId, checkId, patch) {
   )
     throw Error("Invalid patch or immutable identity");
   const c = normalizeCheck({ ...old, ...patch, id: checkId, dimension: old.dimension });
-  if (
-    ["locked", "protected"].includes(e.protection) &&
-    c.decision !== old.decision &&
-    c.decision !== null &&
-    c.decision !== "keep"
-  )
-    throw Error("Protected entity: record review, do not change decision");
+  guardDecision(e, c, old);
   return {
     ...r,
     revision: r.revision + 1,
@@ -153,6 +158,7 @@ export function appendCheck(r, expected, entityId, check) {
   const e = r.entities.find((x) => x.id === entityId);
   if (!e) throw Error("Unknown entity");
   const next = normalizeEntity({ ...e, checks: [...e.checks, check] });
+  guardDecision(e, next.checks.at(-1));
   return { ...r, revision: r.revision + 1, entities: r.entities.map((x) => (x.id === entityId ? next : x)) };
 }
 
@@ -163,38 +169,51 @@ export function setScope(r, expected, unknownScope) {
   return { ...r, revision: r.revision + 1, unknownScope: [...new Set(unknownScope)] };
 }
 
+export function isSharedDesignPath(file) {
+  return /(?:^|\/)(?:design-system|motion-tokens|visual-tokens)(?:[./-]|$)|(?:^|\/)(?:package(?:-lock)?\.json|npm-shrinkwrap\.json|(?:pnpm|bun)\.lock(?:b|\.ya?ml)?|(?:pnpm|bun)-lock\.ya?ml|yarn\.lock|routes?)(?:\/|$)/i.test(
+    file,
+  );
+}
+
+export function impactFiles(entity, changed) {
+  const files = changed.map((x) => (x === "*" ? x : normalizePath(x)));
+  return [
+    ...new Set(
+      files.filter(
+        (x) =>
+          x === "*" ||
+          isSharedDesignPath(x) ||
+          !(entity.sourceFiles ?? []).length ||
+          [...(entity.sourceFiles ?? []), ...(entity.dependencies ?? [])].some(
+            (y) => x === y || x.startsWith(y + "/") || y.startsWith(x + "/"),
+          ),
+      ),
+    ),
+  ];
+}
+
 export function invalidate(r, expected, changed) {
   requireRevision(r, expected);
-  if (!Array.isArray(changed) || changed.some((x) => !nonempty(x))) throw Error("Expected changed paths");
-  changed = changed.map((x) => (x === "*" ? x : normalizePath(x)));
-  const global = changed.some(
-    (x) =>
-      x === "*" ||
-      /design-system|motion-tokens|visual-tokens|package\.json|lock\.json|lock\.ya?ml|yarn\.lock|routes?\//i.test(x),
-  );
-  return {
-    ...r,
-    revision: r.revision + 1,
-    entities: r.entities.map((e) =>
-      global ||
-      !e.sourceFiles.length ||
-      changed.some((x) =>
-        [...e.sourceFiles, ...e.dependencies].some((y) => x === y || x.startsWith(y + "/") || y.startsWith(x + "/")),
-      )
-        ? {
-            ...e,
-            checks: e.checks.map((c) => ({
-              ...c,
-              status: "stale",
-              previousEvidence: c.evidence,
-              previousGates: c.gates,
-              evidence: [],
-              gates: {},
-            })),
-          }
-        : e,
-    ),
-  };
+  if (!Array.isArray(changed)) throw Error("Expected changed paths");
+  changed = paths(changed);
+  let updated = false;
+  const entities = r.entities.map((e) => {
+    if (!impactFiles(e, changed).length) return e;
+    const checks = e.checks.map((c) => {
+      if (c.status === "stale" && !c.evidence.length && !Object.keys(c.gates).length) return c;
+      updated = true;
+      return {
+        ...c,
+        status: "stale",
+        previousEvidence: c.evidence.length ? c.evidence : (c.previousEvidence ?? []),
+        previousGates: Object.keys(c.gates).length ? c.gates : (c.previousGates ?? {}),
+        evidence: [],
+        gates: {},
+      };
+    });
+    return { ...e, checks };
+  });
+  return updated ? { ...r, revision: r.revision + 1, entities } : r;
 }
 
 export function migrate(r, expected, old) {

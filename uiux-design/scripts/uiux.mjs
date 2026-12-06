@@ -2,10 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLock } from "./lock.mjs";
+import { recordEvidence, checkEvidence, evidenceReport } from "./evidence-core.mjs";
 import {
   listFiles,
   inspectFiles,
   changesSince,
+  analyzeChanges,
+  changedPaths,
   projectNotes,
   affected,
   protectedEntities,
@@ -21,6 +24,7 @@ import {
   invalidate,
   migrate,
   summarize,
+  requireRevision,
 } from "./core.mjs";
 const root = process.cwd(),
   dir = path.join(root, ".uiux"),
@@ -67,15 +71,30 @@ function init() {
       if (!fs.existsSync(f)) write(f, v);
     }
     const ig = path.join(dir, ".gitignore");
-    if (!fs.existsSync(ig)) fs.writeFileSync(ig, "evidence/\nbaselines/\n.write.lock\n*.tmp\n", { flag: "wx" });
+    if (!fs.existsSync(ig))
+      fs.writeFileSync(ig, "evidence/\nbaselines/\n.write.lock\n.write.lock.recovery/\n*.tmp\n", { flag: "wx" });
   });
   print({ initialized: dir });
 }
 function mutate(fn) {
   return lock(() => {
     if (fs.lstatSync(reg).isSymbolicLink()) throw Error("Refuse symlinked registry");
-    const next = fn(read(reg));
-    write(reg, next);
+    const current = read(reg);
+    const next = fn(current);
+    let impacted;
+    for (const entity of next.entities) {
+      for (const check of entity.checks) {
+        if (check.status !== "verified") continue;
+        const old = current.entities.find((e) => e.id === entity.id)?.checks.find((c) => c.id === check.id);
+        if (old && JSON.stringify(old) === JSON.stringify(check)) continue;
+        impacted ??= new Set(affected(next, changedPaths(changesSince(root, next))).map((hit) => hit.id));
+        if (impacted.has(entity.id))
+          throw Error("Verified requires a current baseline; run status and checkpoint before revalidation");
+        const result = checkEvidence(root, entity, check);
+        if (!result.intact) throw Error("Verified requires intact evidence: " + JSON.stringify(result));
+      }
+    }
+    if (next !== current) write(reg, next);
     print(summarize(next));
   });
 }
@@ -155,28 +174,40 @@ function check(json) {
     findings,
     guards: protectedEntities(registry),
     notes: projectNotes(root),
-    changes: changesSince(root),
+    changes: changesSince(root, registry),
   };
   if (json) print(result);
   else console.log(renderCheck(result));
 }
 function status(apply, json) {
-  const changes = changesSince(root);
-  const registry = hasRegistry() ? read(reg) : null;
-  const files = changes.git ? [...new Set([...changes.committed, ...changes.dirty])] : [];
-  const hits = affected(registry, files);
-  let stale = false;
-  if (apply && hits.length) {
-    lock(() => {
-      const current = read(reg);
-      write(reg, invalidate(current, current.revision, files));
-    });
-    stale = true;
-  }
-  const result = { changes, hits, notes: projectNotes(root), stale };
+  const calculate = () => {
+    if (hasRegistry() && fs.lstatSync(reg).isSymbolicLink()) throw Error("Refuse symlinked registry");
+    const registry = hasRegistry() ? read(reg) : null;
+    const changes = changesSince(root, registry);
+    const files = changedPaths(changes);
+    const hits = affected(registry, files);
+    let stale = false;
+    if (apply && hits.length) {
+      const next = invalidate(registry, registry.revision, files);
+      if (next !== registry) write(reg, next);
+      stale = true;
+    }
+    return { changes, hits, notes: projectNotes(root), stale };
+  };
+  const result = apply && hasRegistry() ? lock(calculate) : calculate();
   if (json) print(result);
   else console.log(renderStatus(result));
 }
+
+function checkpoint(expected) {
+  mutate((r) => {
+    requireRevision(r, expected);
+    const { changes, current } = analyzeChanges(root, r);
+    const next = invalidate(r, r.revision, changedPaths(changes));
+    return { ...next, revision: r.revision + 1, baseline: current };
+  });
+}
+
 function templates(query) {
   const catalog = read(asset("assets/templates/catalog.json"));
   const q = query.toLowerCase().trim();
@@ -204,11 +235,24 @@ try {
     case "sync":
       status(true, a.includes("--json"));
       break;
+    case "checkpoint":
+      checkpoint(Number(a[0]));
+      break;
     case "list":
       print(read(reg));
       break;
-    case "report":
-      print(summarize(read(reg)));
+    case "report": {
+      const registry = read(reg);
+      const recorded = summarize(registry);
+      const integrity = evidenceReport(root, registry);
+      print({ ...recorded, integrityComplete: recorded.recordedComplete && integrity.integrityComplete });
+      break;
+    }
+    case "evidence":
+      print(evidenceReport(root, read(reg)));
+      break;
+    case "evidence-record":
+      print(recordEvidence(root, read(reg), a[0], a[1], a[2], a[3], a[4]));
       break;
     case "add":
       mutate((r) => addEntity(r, Number(a[0]), read(a[1])));
@@ -233,7 +277,7 @@ try {
       break;
     default:
       throw Error(
-        "Usage: uiux.mjs check [--json]|status [--json]|sync|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
+        "Usage: uiux.mjs check [--json]|status [--json]|sync|checkpoint REV|evidence|evidence-record ENTITY PATH TYPE ENV SCENARIO|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
       );
   }
 } catch (e) {

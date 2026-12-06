@@ -106,6 +106,8 @@ export function planActivation(input, settings) {
         "Automatic cap below suggested scope; disclose reduced coverage and seek explicit override if necessary. Never waive required tests.",
       );
   }
+  const loaded = input.loadedPaths ?? [];
+  if (!Array.isArray(loaded) || loaded.some((x) => typeof x !== "string")) throw Error("Invalid loadedPaths");
   const names = ["inactive", "awareness", "targeted", "integrated", "comprehensive"];
   const load =
     level === 0
@@ -126,7 +128,8 @@ export function planActivation(input, settings) {
     suggestedLevel: required,
     reason,
     domains: level >= 2 ? domains : [],
-    readPlan: [...new Set(load)],
+    readPlan: [...new Set(load)].filter((x) => !loaded.includes(x)),
+    requiredPaths: [...new Set(load)],
     reuseActiveSession: level > 0 && input.alreadyActive === true,
     warnings,
     note: "Advisory only; host decides invocation and context, no write authorization. For L2–L4 use context routing to load relevant profiles/workflows.",

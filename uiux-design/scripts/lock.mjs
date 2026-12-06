@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// A lock older than this is treated as abandoned even if its pid cannot be checked.
+// Age is a fallback only when no valid owner PID is available.
 export const STALE_AFTER_MS = 10 * 60 * 1000;
 
 function isProcessAlive(pid) {
@@ -32,7 +32,7 @@ function readLock(file) {
 
 export function isStale(file, now = Date.now()) {
   const { pid, createdAt } = readLock(file);
-  if (Number.isInteger(pid) && pid > 0 && !isProcessAlive(pid)) return true;
+  if (Number.isInteger(pid) && pid > 0) return !isProcessAlive(pid);
   let started = createdAt;
   if (!Number.isFinite(started)) {
     try {
@@ -46,16 +46,34 @@ export function isStale(file, now = Date.now()) {
 
 function acquire(file) {
   for (let attempt = 0; attempt < 2; attempt++) {
+    let fd;
     try {
-      const fd = fs.openSync(file, "wx");
+      fd = fs.openSync(file, "wx");
       fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, createdAt: Date.now() }));
       return fd;
     } catch (error) {
+      if (fd !== undefined) {
+        fs.closeSync(fd);
+        fs.unlinkSync(file);
+        throw error;
+      }
       if (error.code !== "EEXIST") throw error;
       if (attempt === 0 && isStale(file)) {
+        const recovery = file + ".recovery";
         try {
-          fs.unlinkSync(file);
-        } catch {}
+          fs.mkdirSync(recovery);
+        } catch (err) {
+          if (err.code === "EEXIST")
+            throw Error(
+              `Lock recovery already holds ${recovery}. If no writer is active, remove that directory and retry.`,
+            );
+          throw err;
+        }
+        try {
+          if (fs.existsSync(file) && isStale(file)) fs.unlinkSync(file);
+        } finally {
+          fs.rmdirSync(recovery);
+        }
         continue;
       }
       const { pid } = readLock(file);
@@ -67,7 +85,7 @@ function acquire(file) {
   }
 }
 
-// Runs fn while holding <dir>/.write.lock. Abandoned locks (dead pid or too old) are reclaimed.
+// Runs fn while holding <dir>/.write.lock. Reclaim dead owners or old locks without a valid PID.
 export function withLock(dir, fn) {
   fs.mkdirSync(dir, { recursive: true });
   if (fs.lstatSync(dir).isSymbolicLink()) throw new Error("Refuse symlinked " + path.basename(dir));
