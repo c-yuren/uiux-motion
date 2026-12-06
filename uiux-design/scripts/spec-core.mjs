@@ -332,11 +332,12 @@ header.top .meta{grid-column:9/13;text-align:right}
 section{padding:48px 0 0}
 section>h2{font-size:12px;font:600 12px var(--s-mono);letter-spacing:.08em;text-transform:uppercase;border-top:1px solid var(--s-fg);padding-top:8px;margin:0 0 24px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--s-line);vertical-align:top}
+.table-scroll{overflow-x:auto}.table-scroll:focus-visible{outline:2px solid var(--s-fg);outline-offset:2px}
 th{font:600 11px var(--s-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--s-mute)}
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
 .swatch{border:1px solid var(--s-line);padding:0;background:transparent;color:var(--s-fg);text-align:left;cursor:pointer;font:inherit}
 .swatch .chip{height:72px;border-bottom:1px solid var(--s-line)}.swatch .info{padding:8px 10px;display:grid;gap:2px}
-.matrix{overflow-x:auto}.matrix td,.matrix th{padding:12px 12px 12px 0;min-width:130px}
+.matrix td,.matrix th{padding:12px 12px 12px 0;min-width:130px}
 button[data-c]{white-space:nowrap}.matrix td,.matrix th{min-width:150px}.note{color:var(--s-mute);font-size:13px;margin:0 0 12px}.na{color:var(--s-mute);font-size:12px;max-width:150px}
 .live{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding:16px 0 0;border-bottom:1px solid var(--s-line)}
 .fld{display:grid;gap:4px;font-size:13px}.fld input{width:100%;min-width:0}.matrix .fld{width:150px}.msg{color:var(--color-danger);font-size:12px}
@@ -353,6 +354,7 @@ button[data-c]{white-space:nowrap}.matrix td,.matrix th{min-width:150px}.note{co
 .frame{border:1px solid var(--s-fg);margin:0 auto;container-type:inline-size;transition:width 200ms;overflow:hidden}
 .lay{display:grid;gap:12px;padding:12px;grid-template-columns:repeat(12,1fr)}.lay div{border:1px solid var(--s-line);padding:12px;grid-column:span 4;font:11px var(--s-mono)}
 @container (max-width:700px){.lay div{grid-column:span 6}}@container (max-width:480px){.lay div{grid-column:span 12}}
+@media (max-width:560px){body{padding-inline:16px;overflow-wrap:anywhere}header.top h1,header.top .meta{grid-column:1/-1}header.top .meta{text-align:left}.stage{min-width:0;max-width:100%}[data-geo-icon],[data-geo-nest]{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
@@ -395,6 +397,8 @@ const baseFont = (spec) => {
 };
 const section = (n, title, body) =>
   `<section id="s${n}"><h2>${String(n).padStart(2, "0")} — ${esc(title)}</h2>${body}</section>`;
+const scrollTable = (label, rows) =>
+  `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(label)}"><table>${rows}</table></div>`;
 
 export function build(spec) {
   const { errors } = validate(spec);
@@ -451,7 +455,7 @@ export function build(spec) {
           return `<td>${st.na ? `<div class="na">n/a — ${esc(st.na)}</div>` : `<div class="stage">${markup(c, s, false)}</div>`}</td>`;
         })
         .join("");
-      return `<h3 class="tok" style="margin:24px 0 8px">${c.id} <span style="color:var(--s-mute)">(${c.type})</span></h3><div class="matrix"><table><tr>${cols.map((s) => `<th>${s}</th>`).join("")}</tr><tr>${cells}</tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage">${liveBlock(c)}</div></div>`;
+      return `<h3 class="tok" style="margin:24px 0 8px">${c.id} <span style="color:var(--s-mute)">(${c.type})</span></h3><div class="matrix table-scroll" tabindex="0" role="region" aria-label="${esc(c.label)} states"><table><tr>${cols.map((s) => `<th>${s}</th>`).join("")}</tr><tr>${cells}</tr></table></div><div class="live"><span class="tok" style="min-width:120px">live</span><div class="stage">${liveBlock(c)}</div></div>`;
     })
     .join("");
   const contrastRows = results
@@ -477,17 +481,26 @@ export function build(spec) {
     ["Colour", `<div class="sw">${swatches}</div>`],
     [
       "Type",
-      `<table><tr><th>Token</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Sample</th></tr>${typeRows}</table>`,
+      scrollTable(
+        "Typography tokens",
+        `<tr><th>Token</th><th>Size / line</th><th>Weight</th><th>Tracking</th><th>Sample</th></tr>${typeRows}`,
+      ),
     ],
     [
       "Space, radius, motion",
-      `<table><tr><th>Token</th><th>Value</th></tr>${kv(spec.space, "px")}${kv(spec.radius, "px")}${kv(spec.motion, "")}</table>`,
+      scrollTable(
+        "Spacing, radius and motion tokens",
+        `<tr><th>Token</th><th>Value</th></tr>${kv(spec.space, "px")}${kv(spec.radius, "px")}${kv(spec.motion, "")}`,
+      ),
     ],
     ...(geo ? [["Shape and radius", geometryHtml(spec, geo)]] : []),
     ["Components and states", matrix],
     [
       "Contrast",
-      `<table><tr><th>Pair</th><th>Used by</th>${themes.map((t) => `<th>${t}</th>`).join("")}</tr>${contrastRows}</table>`,
+      scrollTable(
+        "Contrast results",
+        `<tr><th>Pair</th><th>Used by</th>${themes.map((t) => `<th>${t}</th>`).join("")}</tr>${contrastRows}`,
+      ),
     ],
     [
       "Responsive preview",
