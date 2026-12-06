@@ -80,11 +80,17 @@ export function designHash(spec) {
   const canonical = (v) => {
     if (Array.isArray(v)) return v.map(canonical);
     if (v && typeof v === "object")
-      return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
+      return Object.fromEntries(
+        Object.keys(v)
+          .sort()
+          .map((k) => [k, canonical(v[k])]),
+      );
     return v;
   };
   const { approval, ...design } = spec;
-  return createHash("sha256").update(JSON.stringify(canonical(design))).digest("hex");
+  return createHash("sha256")
+    .update(JSON.stringify(canonical(design)))
+    .digest("hex");
 }
 
 export function validate(spec) {
@@ -581,7 +587,8 @@ export function checkHtml(html) {
     for (const [t, x] of Object.entries(r.results))
       if (x.grade === "FAIL") warnings.push(`Contrast ${r.name} (${t}) is ${x.ratio}:1, below 3:1`);
   // Deterministic regeneration catches missing rows/states and injected markup.
-  if (html.replace(/\r\n/g, "\n") !== build(spec).replace(/\r\n/g, "\n")) errors.push("Sheet differs from the complete generated HTML; rebuild from JSON");
+  if (html.replace(/\r\n/g, "\n") !== build(spec).replace(/\r\n/g, "\n"))
+    errors.push("Sheet differs from the complete generated HTML; rebuild from JSON");
   if (html.length > 400 * 1024) warnings.push("Sheet is larger than 400 KB");
   return { errors, warnings, spec };
 }

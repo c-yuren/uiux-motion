@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    name: Tests (Node ${{ matrix.node }})
+    name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

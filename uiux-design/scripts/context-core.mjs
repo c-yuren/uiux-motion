@@ -63,6 +63,11 @@ export function normalizeContext(input) {
   );
   if (input.manualReview !== undefined && typeof input.manualReview !== "boolean") throw Error("Invalid manualReview");
   if (
+    input.loadedPaths != null &&
+    (!Array.isArray(input.loadedPaths) || input.loadedPaths.some((x) => typeof x !== "string"))
+  )
+    throw Error("Invalid loadedPaths");
+  if (
     input.taskId !== undefined &&
     (typeof input.taskId !== "string" ||
       !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(input.taskId) ||
@@ -170,7 +175,7 @@ export function route(input) {
     requiresReview,
     contractRequired,
     registryRecommended: c.scope === "product" || (["audit", "refine"].includes(c.intent) && c.scope !== "local"),
-    readPlan: [...new Set(readPlan)].filter((x) => !(Array.isArray(input.loadedPaths) && input.loadedPaths.includes(x))),
+    readPlan: [...new Set(readPlan)].filter((x) => !(c.loadedPaths ?? []).includes(x)),
     requiredPaths: [...new Set(readPlan)],
     warnings,
     note: "Advisory plan only. Verify actual authorization, locks, approval, impact and project state; never treat this output as permission.",

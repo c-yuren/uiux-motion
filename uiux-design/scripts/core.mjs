@@ -11,20 +11,19 @@ export function normalizePath(x) {
   return x
     .replace(/\\/g, "/")
     .replace(/\/{2,}/g, "/")
-    .replace(/^(\.\/)+/, "")
+    .replace(/(^|\/)(?:\.\/)+/g, "$1")
+    .replace(/\/\.$/, "")
     .replace(/(.)\/+$/, "$1");
 }
 
 export function paths(x) {
   if (
     !Array.isArray(x) ||
-    x.some(
-      (v) => {
-        if (!nonempty(v)) return true;
-        const n = normalizePath(v);
-        return !n || n === "." || n.startsWith("/") || n.includes(":") || n.includes("\0") || n.split("/").includes("..");
-      },
-    )
+    x.some((v) => {
+      if (!nonempty(v)) return true;
+      const n = normalizePath(v);
+      return !n || n === "." || n.startsWith("/") || n.includes(":") || n.includes("\0") || n.split("/").includes("..");
+    })
   )
     throw Error("Invalid project-relative paths");
   return [...new Set(x.map(normalizePath))];
@@ -118,6 +117,7 @@ export function addEntity(r, expected, entity) {
   requireRevision(r, expected);
   const e = normalizeEntity(entity);
   if (r.entities.some((x) => x.id === e.id)) throw Error("Duplicate entity ID");
+  for (const check of e.checks) guardDecision(e, check);
   return { ...r, revision: r.revision + 1, entities: [...r.entities, e] };
 }
 
@@ -169,21 +169,33 @@ export function setScope(r, expected, unknownScope) {
   return { ...r, revision: r.revision + 1, unknownScope: [...new Set(unknownScope)] };
 }
 
+export function isSharedDesignPath(file) {
+  return /(?:^|\/)(?:design-system|motion-tokens|visual-tokens)(?:[./-]|$)|(?:^|\/)(?:package(?:-lock)?\.json|npm-shrinkwrap\.json|(?:pnpm|bun)\.lock(?:b|\.ya?ml)?|(?:pnpm|bun)-lock\.ya?ml|yarn\.lock|routes?)(?:\/|$)/i.test(
+    file,
+  );
+}
+
 export function impactFiles(entity, changed) {
   const files = changed.map((x) => (x === "*" ? x : normalizePath(x)));
-  return [...new Set(files.filter((x) =>
-    x === "*" ||
-    /design-system|motion-tokens|visual-tokens|package\.json|lock\.json|lock\.ya?ml|yarn\.lock|routes?\//i.test(x) ||
-    !(entity.sourceFiles ?? []).length ||
-    [...(entity.sourceFiles ?? []), ...(entity.dependencies ?? [])].some(
-      (y) => x === y || x.startsWith(y + "/") || y.startsWith(x + "/"),
+  return [
+    ...new Set(
+      files.filter(
+        (x) =>
+          x === "*" ||
+          isSharedDesignPath(x) ||
+          !(entity.sourceFiles ?? []).length ||
+          [...(entity.sourceFiles ?? []), ...(entity.dependencies ?? [])].some(
+            (y) => x === y || x.startsWith(y + "/") || y.startsWith(x + "/"),
+          ),
+      ),
     ),
-  ))];
+  ];
 }
 
 export function invalidate(r, expected, changed) {
   requireRevision(r, expected);
-  if (!Array.isArray(changed) || changed.some((x) => !nonempty(x))) throw Error("Expected changed paths");
+  if (!Array.isArray(changed)) throw Error("Expected changed paths");
+  changed = paths(changed);
   let updated = false;
   const entities = r.entities.map((e) => {
     if (!impactFiles(e, changed).length) return e;

@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { snapshot, changesSince, affected } from "./inspect-core.mjs";
-import { paths } from "./core.mjs";
+import { analyzeChanges, changedPaths, affected } from "./inspect-core.mjs";
+import { nonempty, normalizeCheck, paths, impactFiles } from "./core.mjs";
 
 export const TYPES = ["source", "screenshot", "recording", "test", "trace", "manual-review"];
+const isHash = (value) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 
 export function fileHash(root, file) {
   const relative = paths([file])[0];
@@ -22,10 +23,10 @@ export function fileHash(root, file) {
 export function recordEvidence(root, registry, entityId, file, type, environment, scenario) {
   const entity = registry.entities.find((e) => e.id === entityId);
   if (!entity) throw Error("Unknown entity");
-  if (!TYPES.includes(type) || !environment?.trim() || !scenario?.trim())
+  if (!TYPES.includes(type) || !nonempty(environment) || !nonempty(scenario))
     throw Error("Evidence requires type, environment and scenario");
-  const source = snapshot(root, { entities: [entity] });
-  if (!Object.keys(source.fingerprints).length || Object.values(source.fingerprints).includes(null))
+  const source = analyzeChanges(root, { entities: [entity] }).current;
+  if (!hasSourceFiles(entity, source))
     throw Error("Register readable source files and dependencies before recording evidence");
   return {
     path: paths([file])[0],
@@ -39,23 +40,34 @@ export function recordEvidence(root, registry, entityId, file, type, environment
   };
 }
 
-export function inspectEvidence(root, entity, item, current = snapshot(root, { entities: [entity] })) {
+function hasSourceFiles(entity, source) {
+  return (
+    (entity.sourceFiles ?? []).length > 0 &&
+    [...entity.sourceFiles, ...(entity.dependencies ?? [])].every((file) => isHash(source.fingerprints[file]))
+  );
+}
+
+export function inspectEvidence(root, entity, item) {
   let sha;
   try {
     sha = fileHash(root, item.path);
   } catch (error) {
     return { path: item.path, status: "unavailable", reason: error.message };
   }
-  if (!item.sha256 || !item.source || !TYPES.includes(item.type) || !item.environment || !item.scenario)
+  if (
+    !isHash(item.sha256) ||
+    !item.source?.fingerprints ||
+    !TYPES.includes(item.type) ||
+    !nonempty(item.environment) ||
+    !nonempty(item.scenario) ||
+    !nonempty(item.capturedAt) ||
+    !Number.isFinite(Date.parse(item.capturedAt))
+  )
     return { path: item.path, status: "legacy", reason: "Missing integrity or capture metadata; revalidate" };
   if (sha !== item.sha256) return { path: item.path, status: "changed", reason: "Artifact fingerprint differs" };
-  const expected = item.source.fingerprints ?? {};
-  const keys = Object.keys(current.fingerprints);
-  if (!keys.length || keys.length !== Object.keys(expected).length ||
-      keys.some((k) => current.fingerprints[k] === null || current.fingerprints[k] !== expected[k]))
-    return { path: item.path, status: "stale", reason: "Registered source fingerprints differ or are incomplete" };
-  if (item.source.commit !== current.commit)
-    return { path: item.path, status: "stale", reason: "Source revision changed; revalidate" };
+  const { current, changes } = analyzeChanges(root, { entities: [entity], baseline: item.source });
+  if (!hasSourceFiles(entity, current) || impactFiles(entity, changedPaths(changes)).length)
+    return { path: item.path, status: "stale", reason: "Source or shared design changes require revalidation" };
   return { path: item.path, status: "intact", reason: "Artifact and registered source fingerprints match" };
 }
 
@@ -70,14 +82,29 @@ const gateTypes = {
 };
 
 export function checkEvidence(root, entity, check) {
-  const current = snapshot(root, { entities: [entity] });
-  const items = (check.evidence ?? []).map((item) => inspectEvidence(root, entity, item, current));
+  const evidence = check.evidence ?? [];
+  const items = evidence.map((item) => inspectEvidence(root, entity, item));
   const issues = [];
+  if (check.status === "verified") {
+    try {
+      normalizeCheck(check);
+    } catch (error) {
+      issues.push(error.message);
+    }
+  }
   for (const [gate, value] of Object.entries(check.gates ?? {})) {
     if (value.status !== "pass") continue;
-    const allowed = gate === "visual" && check.dimension === "motion" ? ["recording"] : gateTypes[gate];
-    if (!(check.evidence ?? []).some((item, i) =>
-      value.evidence?.includes(item.path) && items[i].status === "intact" && (!allowed || allowed.includes(item.type))))
+    const allowed =
+      gate === "visual" && check.dimension === "motion"
+        ? ["recording"]
+        : Object.hasOwn(gateTypes, gate)
+          ? gateTypes[gate]
+          : TYPES.filter((type) => type !== "source");
+    if (
+      !evidence.some(
+        (item, i) => value.evidence?.includes(item.path) && items[i].status === "intact" && allowed.includes(item.type),
+      )
+    )
       issues.push("No intact suitable evidence for " + gate);
   }
   const intact = items.length > 0 && items.every((item) => item.status === "intact") && !issues.length;
@@ -85,17 +112,19 @@ export function checkEvidence(root, entity, check) {
 }
 
 export function evidenceReport(root, registry) {
-  const changes = changesSince(root, registry);
-  const impacted = new Set(affected(registry, changes.unknown ? ["*"] : [...changes.committed, ...changes.dirty]).map((h) => h.id));
+  const { changes } = analyzeChanges(root, registry);
+  const impacted = new Set(affected(registry, changedPaths(changes)).map((h) => h.id));
   const checks = registry.entities.flatMap((entity) =>
-    entity.checks.filter((check) => check.status === "verified" || check.evidence?.length).map((check) => {
-      const report = checkEvidence(root, entity, check);
-      if (impacted.has(entity.id)) {
-        report.intact = false;
-        report.issues.push("Project baseline has changed or is unknown");
-      }
-      return report;
-    }),
+    entity.checks
+      .filter((check) => check.status === "verified" || check.evidence?.length)
+      .map((check) => {
+        const report = checkEvidence(root, entity, check);
+        if (impacted.has(entity.id)) {
+          report.intact = false;
+          report.issues.push("Project baseline has changed or is unknown");
+        }
+        return report;
+      }),
   );
   return {
     checks,

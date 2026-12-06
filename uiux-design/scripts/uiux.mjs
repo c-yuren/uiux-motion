@@ -7,7 +7,8 @@ import {
   listFiles,
   inspectFiles,
   changesSince,
-  snapshot,
+  analyzeChanges,
+  changedPaths,
   projectNotes,
   affected,
   protectedEntities,
@@ -23,6 +24,7 @@ import {
   invalidate,
   migrate,
   summarize,
+  requireRevision,
 } from "./core.mjs";
 const root = process.cwd(),
   dir = path.join(root, ".uiux"),
@@ -69,7 +71,8 @@ function init() {
       if (!fs.existsSync(f)) write(f, v);
     }
     const ig = path.join(dir, ".gitignore");
-    if (!fs.existsSync(ig)) fs.writeFileSync(ig, "evidence/\nbaselines/\n.write.lock\n*.tmp\n", { flag: "wx" });
+    if (!fs.existsSync(ig))
+      fs.writeFileSync(ig, "evidence/\nbaselines/\n.write.lock\n.write.lock.recovery/\n*.tmp\n", { flag: "wx" });
   });
   print({ initialized: dir });
 }
@@ -78,14 +81,17 @@ function mutate(fn) {
     if (fs.lstatSync(reg).isSymbolicLink()) throw Error("Refuse symlinked registry");
     const current = read(reg);
     const next = fn(current);
+    let impacted;
     for (const entity of next.entities) {
       for (const check of entity.checks) {
         if (check.status !== "verified") continue;
         const old = current.entities.find((e) => e.id === entity.id)?.checks.find((c) => c.id === check.id);
         if (old && JSON.stringify(old) === JSON.stringify(check)) continue;
+        impacted ??= new Set(affected(next, changedPaths(changesSince(root, next))).map((hit) => hit.id));
+        if (impacted.has(entity.id))
+          throw Error("Verified requires a current baseline; run status and checkpoint before revalidation");
         const result = checkEvidence(root, entity, check);
-        if (!result.intact)
-          throw Error("Verified requires intact evidence: " + JSON.stringify(result));
+        if (!result.intact) throw Error("Verified requires intact evidence: " + JSON.stringify(result));
       }
     }
     if (next !== current) write(reg, next);
@@ -178,7 +184,7 @@ function status(apply, json) {
     if (hasRegistry() && fs.lstatSync(reg).isSymbolicLink()) throw Error("Refuse symlinked registry");
     const registry = hasRegistry() ? read(reg) : null;
     const changes = changesSince(root, registry);
-    const files = changes.unknown && registry ? ["*"] : [...new Set([...changes.committed, ...changes.dirty])];
+    const files = changedPaths(changes);
     const hits = affected(registry, files);
     let stale = false;
     if (apply && hits.length) {
@@ -195,11 +201,10 @@ function status(apply, json) {
 
 function checkpoint(expected) {
   mutate((r) => {
-    if (r.revision !== expected) throw Error("Registry version/revision conflict");
-    const changes = changesSince(root, r);
-    const files = changes.unknown ? ["*"] : [...changes.committed, ...changes.dirty];
-    const next = invalidate(r, r.revision, files);
-    return { ...next, revision: r.revision + 1, baseline: snapshot(root, next, [...Object.keys(r.baseline?.fingerprints ?? {}), ...changes.dirty].filter((file) => file !== "*")) };
+    requireRevision(r, expected);
+    const { changes, current } = analyzeChanges(root, r);
+    const next = invalidate(r, r.revision, changedPaths(changes));
+    return { ...next, revision: r.revision + 1, baseline: current };
   });
 }
 

@@ -28,7 +28,8 @@ export function searchResources(catalogs, query = "", options = {}) {
   };
   let q = norm(query);
   for (const [a, b] of Object.entries(aliases)) q = q.replaceAll(a, " " + b + " ");
-  const terms = q.trim().split(/\s+/).filter(Boolean);
+  const words = (value) => value.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const terms = [...new Set(words(q))];
   const limit = options.limit ?? 12;
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw Error("Invalid limit");
   const results = [];
@@ -37,7 +38,11 @@ export function searchResources(catalogs, query = "", options = {}) {
     for (const x of c.items) {
       const name = norm(x.name + " " + x.id + " " + (x.alias ?? "")),
         type = norm(x.type + " " + (x.family ?? "") + " " + c.group + " " + x.path);
-      const score = terms.reduce((a, t) => a + (name.includes(t) ? 6 : type.includes(t) ? 2 : 0), 0);
+      const nameWords = new Set(words(name));
+      const score = terms.reduce(
+        (a, t) => a + (nameWords.has(t) ? 6 : name.includes(t) ? 3 : type.includes(t) ? 2 : 0),
+        0,
+      );
       if (terms.length && score === 0) continue;
       // Group and extension describe source implementation, not proof of target compatibility.
       const reactSource = ["fluent", "astryx"].includes(c.group) || /\.[jt]sx$/i.test(x.path);

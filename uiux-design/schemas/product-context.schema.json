@@ -85,6 +85,12 @@
     },
     "manualReview": {
       "type": "boolean"
+    },
+    "loadedPaths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": ["schemaVersion", "intent"]

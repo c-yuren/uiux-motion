@@ -46,18 +46,27 @@ export function isStale(file, now = Date.now()) {
 
 function acquire(file) {
   for (let attempt = 0; attempt < 2; attempt++) {
+    let fd;
     try {
-      const fd = fs.openSync(file, "wx");
+      fd = fs.openSync(file, "wx");
       fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, createdAt: Date.now() }));
       return fd;
     } catch (error) {
+      if (fd !== undefined) {
+        fs.closeSync(fd);
+        fs.unlinkSync(file);
+        throw error;
+      }
       if (error.code !== "EEXIST") throw error;
       if (attempt === 0 && isStale(file)) {
         const recovery = file + ".recovery";
         try {
           fs.mkdirSync(recovery);
         } catch (err) {
-          if (err.code === "EEXIST") throw Error("Another lock recovery is in progress; retry after checking its owner");
+          if (err.code === "EEXIST")
+            throw Error(
+              `Lock recovery already holds ${recovery}. If no writer is active, remove that directory and retry.`,
+            );
           throw err;
         }
         try {
@@ -76,7 +85,7 @@ function acquire(file) {
   }
 }
 
-// Runs fn while holding <dir>/.write.lock. Abandoned locks (dead pid or too old) are reclaimed.
+// Runs fn while holding <dir>/.write.lock. Reclaim dead owners or old locks without a valid PID.
 export function withLock(dir, fn) {
   fs.mkdirSync(dir, { recursive: true });
   if (fs.lstatSync(dir).isSymbolicLink()) throw new Error("Refuse symlinked " + path.basename(dir));

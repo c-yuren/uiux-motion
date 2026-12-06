@@ -17,8 +17,12 @@ test("index counts and uniqueness", () => {
 test("search, group, native exclusion, limits", () => {
   assert.ok(searchResources(cs, "tide progress").some((x) => x.id === "tide-progress"));
   assert.ok(searchResources(cs, "進度").length);
+  assert.deepEqual(searchResources(cs, "進度條動畫"), searchResources(cs, "progress bar motion animation"));
+  assert.ok(searchResources(cs, "tide進度條動畫").some((x) => x.id === "tide-progress"));
   assert.ok(searchResources(cs, "chart", { group: "astryx" }).every((x) => x.group === "astryx"));
   assert.ok(searchResources(cs, "", { framework: "native" }).every((x) => ["original", "loader"].includes(x.group)));
+  const react = searchResources(cs, "", { framework: "react" });
+  assert.ok(react.length && react.every((x) => x.compatibility === "react-web-source-review-required"));
   assert.equal(searchResources(cs, "", { limit: 2 }).length, 2);
   assert.throws(() => searchResources(cs, "", { limit: 0 }));
 });

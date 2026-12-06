@@ -29,7 +29,7 @@ Always read current revision before mutations; examples use sequential illustrat
 }
 ```
 
-Write commands take `.uiux/.write.lock`. A lock left behind by a crashed process (dead pid, or older than 10 minutes) is reclaimed automatically; if a live command really holds it you get an explicit error, and if nothing is running you may delete the file. Project-relative paths are normalized (`./src/a.ts`, `src\\a.ts` and `src/a.ts` are the same file) so invalidation matches regardless of spelling.
+Write commands take `.uiux/.write.lock`. A lock with a dead PID is reclaimed automatically. A lock without a valid PID is reclaimed after 10 minutes. Project-relative paths are normalized (`./src/a.ts`, `src\\a.ts` and `src/a.ts` are the same file).
 Patch changes a single check; retain evidence only if still valid. Gate status pass requires a reason and matching evidence paths; verified also requires actual visual evidence and relevant gate dispositions. CLI validates metadata shape, not authenticity. Record actual artifact and environment in evidence descriptions or linked reports.
 Use `scope REV limitations.json` with a JSON array of unresolved scope limitations (empty only after documented discovery). Use `invalidate REV changed-paths.json` with changed project-relative paths, or ["*"] for uncertain dependency coverage. Static scan only finds candidates; never infer coverage.
 Legacy migration: after init/list, run `migrate REV` once; imports .motion/registry.json grouped by exact component/context, preserves legacy record in each check, marks it stale, preserves original files. No sync. Inspect .motion tokens, config, decisions, locks, evidence and handoff manually before adopting them; never silently replace .uiux defaults or existing state. For old projects needing legacy CLI, use modules/motion/scripts/motion.mjs; do not run it as a synchronized writer.
@@ -54,7 +54,7 @@ Optional provider.mjs search QUERY, locate ID, fetch ID --allow-network. Search/
 ## Reliability and evidence
 
 - `uiux.mjs status` previews affected checks; `sync` applies the same impact analysis, conservatively treating unknown baselines as stale. Repeated sync preserves earlier evidence.
-- `uiux.mjs checkpoint REV` accounts for changes and records a source baseline before revalidation; it is not verification. Use the current registry revision. Non-Git fingerprints cover known registered files, not undiscovered dependencies.
+- `uiux.mjs checkpoint REV` marks affected checks stale and records the current source baseline. Use the current registry revision. Run it as a separate command and check its exit status before recording new verification. Without Git, fingerprints cover registered files and the UIUX design system. Register other shared inputs as dependencies.
 - `uiux.mjs evidence-record ENTITY PATH TYPE ENV SCENARIO` emits an evidence JSON object for a real artifact. Types: source, screenshot, recording, test, trace, manual-review. Include it in the check and link passing gates to its path; never invent the file or capture metadata.
 - `uiux.mjs evidence` audits artifact and source fingerprints, gate suitability and baseline freshness. `report` distinguishes recordedComplete from integrityComplete. Old records are preserved but unverified metadata requires revalidation. Hashes are not independent proof of a rendered test.
 - Activation/context callers may supply loadedPaths; readPlan excludes these and requiredPaths retains the complete requirements.

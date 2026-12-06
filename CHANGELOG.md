@@ -7,7 +7,7 @@
 - Evidence artifact/source fingerprints, gate-specific evidence checks, and separate integrity reporting.
 - Improved provider search, loaded-reference reuse and limited-host fallback.
 - Added regression tests and cross-platform CI matrix; release is subject to passing checks.
-
+- Checkpointed edits remain current when committed, and changes to the UIUX design system invalidate affected evidence.
 
 ## 1.4.1 — Description: information hierarchy
 
