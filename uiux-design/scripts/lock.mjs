@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// A lock older than this is treated as abandoned even if its pid cannot be checked.
+// Age is a fallback only when no valid owner PID is available.
 export const STALE_AFTER_MS = 10 * 60 * 1000;
 
 function isProcessAlive(pid) {
@@ -53,9 +53,18 @@ function acquire(file) {
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
       if (attempt === 0 && isStale(file)) {
+        const recovery = file + ".recovery";
         try {
-          fs.unlinkSync(file);
-        } catch {}
+          fs.mkdirSync(recovery);
+        } catch (err) {
+          if (err.code === "EEXIST") throw Error("Another lock recovery is in progress; retry after checking its owner");
+          throw err;
+        }
+        try {
+          if (fs.existsSync(file) && isStale(file)) fs.unlinkSync(file);
+        } finally {
+          fs.rmdirSync(recovery);
+        }
         continue;
       }
       const { pid } = readLock(file);

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLock } from "./lock.mjs";
+import { recordEvidence, checkEvidence, evidenceReport } from "./evidence-core.mjs";
 import {
   listFiles,
   inspectFiles,
@@ -75,8 +76,19 @@ function init() {
 function mutate(fn) {
   return lock(() => {
     if (fs.lstatSync(reg).isSymbolicLink()) throw Error("Refuse symlinked registry");
-    const next = fn(read(reg));
-    write(reg, next);
+    const current = read(reg);
+    const next = fn(current);
+    for (const entity of next.entities) {
+      for (const check of entity.checks) {
+        if (check.status !== "verified") continue;
+        const old = current.entities.find((e) => e.id === entity.id)?.checks.find((c) => c.id === check.id);
+        if (old && JSON.stringify(old) === JSON.stringify(check)) continue;
+        const result = checkEvidence(root, entity, check);
+        if (!result.intact)
+          throw Error("Verified requires intact evidence: " + JSON.stringify(result));
+      }
+    }
+    if (next !== current) write(reg, next);
     print(summarize(next));
   });
 }
@@ -187,7 +199,7 @@ function checkpoint(expected) {
     const changes = changesSince(root, r);
     const files = changes.unknown ? ["*"] : [...changes.committed, ...changes.dirty];
     const next = invalidate(r, r.revision, files);
-    return { ...next, revision: r.revision + 1, baseline: snapshot(root, next) };
+    return { ...next, revision: r.revision + 1, baseline: snapshot(root, next, [...Object.keys(r.baseline?.fingerprints ?? {}), ...changes.dirty].filter((file) => file !== "*")) };
   });
 }
 
@@ -224,8 +236,18 @@ try {
     case "list":
       print(read(reg));
       break;
-    case "report":
-      print(summarize(read(reg)));
+    case "report": {
+      const registry = read(reg);
+      const recorded = summarize(registry);
+      const integrity = evidenceReport(root, registry);
+      print({ ...recorded, integrityComplete: recorded.recordedComplete && integrity.integrityComplete });
+      break;
+    }
+    case "evidence":
+      print(evidenceReport(root, read(reg)));
+      break;
+    case "evidence-record":
+      print(recordEvidence(root, read(reg), a[0], a[1], a[2], a[3], a[4]));
       break;
     case "add":
       mutate((r) => addEntity(r, Number(a[0]), read(a[1])));
@@ -250,7 +272,7 @@ try {
       break;
     default:
       throw Error(
-        "Usage: uiux.mjs check [--json]|status [--json]|sync|checkpoint REV|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
+        "Usage: uiux.mjs check [--json]|status [--json]|sync|checkpoint REV|evidence|evidence-record ENTITY PATH TYPE ENV SCENARIO|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
       );
   }
 } catch (e) {

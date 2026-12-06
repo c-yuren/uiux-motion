@@ -581,7 +581,7 @@ export function checkHtml(html) {
     for (const [t, x] of Object.entries(r.results))
       if (x.grade === "FAIL") warnings.push(`Contrast ${r.name} (${t}) is ${x.ratio}:1, below 3:1`);
   // Deterministic regeneration catches missing rows/states and injected markup.
-  if (html !== build(spec)) errors.push("Sheet differs from the complete generated HTML; rebuild from JSON");
+  if (html.replace(/\r\n/g, "\n") !== build(spec).replace(/\r\n/g, "\n")) errors.push("Sheet differs from the complete generated HTML; rebuild from JSON");
   if (html.length > 400 * 1024) warnings.push("Sheet is larger than 400 KB");
   return { errors, warnings, spec };
 }

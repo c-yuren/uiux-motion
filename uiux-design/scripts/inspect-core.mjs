@@ -280,8 +280,13 @@ const git = (root, args) => {
 
 /** Files changed by someone since the last time the registry was saved, plus uncommitted work. */
 // Snapshot registered files, not the entire project.
-export function snapshot(root, registry) {
-  const files = [...new Set((registry?.entities ?? []).flatMap((e) => [...e.sourceFiles, ...e.dependencies]))];
+export function snapshot(root, registry, extra = []) {
+  const files = [
+    ...new Set([
+      ...(registry?.entities ?? []).flatMap((e) => [...(e.sourceFiles ?? []), ...(e.dependencies ?? [])]),
+      ...extra,
+    ]),
+  ];
   const fingerprints = Object.create(null);
   for (const file of files) {
     try {
@@ -299,7 +304,7 @@ export function snapshot(root, registry) {
 
 export function changesSince(root, registry = null) {
   const baseline = registry?.baseline;
-  const current = snapshot(root, registry);
+  const current = snapshot(root, registry, Object.keys(baseline?.fingerprints ?? {}));
   const fingerprintChanges = baseline ? Object.keys(current.fingerprints).filter(
     (f) => current.fingerprints[f] === null || baseline.fingerprints?.[f] !== current.fingerprints[f],
   ) : [];
@@ -316,7 +321,14 @@ export function changesSince(root, registry = null) {
   const dirty = names(dirtyRaw).map((line) => line.slice(3));
   return {
     git: true, base, committed: clean(names(committedRaw)),
-    dirty: [...new Set([...clean(dirty), ...fingerprintChanges])],
+    dirty: [...new Set([
+      ...clean(dirty).filter((file) => {
+        if (!baseline || !Object.hasOwn(baseline.fingerprints ?? {}, file)) return true;
+        const hash = snapshot(root, null, [file]).fingerprints[file];
+        return hash === null || hash !== baseline.fingerprints[file];
+      }),
+      ...fingerprintChanges,
+    ])],
     unknown: (!base && !baseline) || (!!base && committedRaw === null) || dirtyRaw === null,
   };
 }
