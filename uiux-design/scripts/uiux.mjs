@@ -6,6 +6,7 @@ import {
   listFiles,
   inspectFiles,
   changesSince,
+  snapshot,
   projectNotes,
   affected,
   protectedEntities,
@@ -155,28 +156,41 @@ function check(json) {
     findings,
     guards: protectedEntities(registry),
     notes: projectNotes(root),
-    changes: changesSince(root),
+    changes: changesSince(root, registry),
   };
   if (json) print(result);
   else console.log(renderCheck(result));
 }
 function status(apply, json) {
-  const changes = changesSince(root);
-  const registry = hasRegistry() ? read(reg) : null;
-  const files = changes.git ? [...new Set([...changes.committed, ...changes.dirty])] : [];
-  const hits = affected(registry, files);
-  let stale = false;
-  if (apply && hits.length) {
-    lock(() => {
-      const current = read(reg);
-      write(reg, invalidate(current, current.revision, files));
-    });
-    stale = true;
-  }
-  const result = { changes, hits, notes: projectNotes(root), stale };
+  const calculate = () => {
+    if (hasRegistry() && fs.lstatSync(reg).isSymbolicLink()) throw Error("Refuse symlinked registry");
+    const registry = hasRegistry() ? read(reg) : null;
+    const changes = changesSince(root, registry);
+    const files = changes.unknown && registry ? ["*"] : [...new Set([...changes.committed, ...changes.dirty])];
+    const hits = affected(registry, files);
+    let stale = false;
+    if (apply && hits.length) {
+      const next = invalidate(registry, registry.revision, files);
+      if (next !== registry) write(reg, next);
+      stale = true;
+    }
+    return { changes, hits, notes: projectNotes(root), stale };
+  };
+  const result = apply && hasRegistry() ? lock(calculate) : calculate();
   if (json) print(result);
   else console.log(renderStatus(result));
 }
+
+function checkpoint(expected) {
+  mutate((r) => {
+    if (r.revision !== expected) throw Error("Registry version/revision conflict");
+    const changes = changesSince(root, r);
+    const files = changes.unknown ? ["*"] : [...changes.committed, ...changes.dirty];
+    const next = invalidate(r, r.revision, files);
+    return { ...next, revision: r.revision + 1, baseline: snapshot(root, next) };
+  });
+}
+
 function templates(query) {
   const catalog = read(asset("assets/templates/catalog.json"));
   const q = query.toLowerCase().trim();
@@ -203,6 +217,9 @@ try {
       break;
     case "sync":
       status(true, a.includes("--json"));
+      break;
+    case "checkpoint":
+      checkpoint(Number(a[0]));
       break;
     case "list":
       print(read(reg));
@@ -233,7 +250,7 @@ try {
       break;
     default:
       throw Error(
-        "Usage: uiux.mjs check [--json]|status [--json]|sync|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
+        "Usage: uiux.mjs check [--json]|status [--json]|sync|checkpoint REV|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
       );
   }
 } catch (e) {

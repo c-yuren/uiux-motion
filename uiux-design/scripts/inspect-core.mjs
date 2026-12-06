@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { normalizePath } from "./core.mjs";
+import { normalizePath, impactFiles } from "./core.mjs";
+import { createHash } from "node:crypto";
 import { extraRules } from "./inspect-extra.mjs";
 import { mobileRules, isReactNative } from "./inspect-mobile.mjs";
 import { nestingRules } from "./inspect-nesting.mjs";
@@ -278,22 +279,46 @@ const git = (root, args) => {
 };
 
 /** Files changed by someone since the last time the registry was saved, plus uncommitted work. */
-export function changesSince(root) {
-  if (git(root, ["rev-parse", "--is-inside-work-tree"])?.trim() !== "true") return { git: false };
+// Snapshot registered files, not the entire project.
+export function snapshot(root, registry) {
+  const files = [...new Set((registry?.entities ?? []).flatMap((e) => [...e.sourceFiles, ...e.dependencies]))];
+  const fingerprints = Object.create(null);
+  for (const file of files) {
+    try {
+      const real = fs.realpathSync(path.resolve(root, file));
+      const relative = path.relative(fs.realpathSync(root), real);
+      if (relative.startsWith(".." + path.sep) || relative === ".." || path.isAbsolute(relative)) throw Error("Outside project");
+      if (!fs.statSync(real).isFile()) throw Error("Not a file");
+      fingerprints[file] = createHash("sha256").update(fs.readFileSync(real)).digest("hex");
+    } catch {
+      fingerprints[file] = null;
+    }
+  }
+  return { commit: git(root, ["rev-parse", "HEAD"])?.trim() ?? null, fingerprints };
+}
+
+export function changesSince(root, registry = null) {
+  const baseline = registry?.baseline;
+  const current = snapshot(root, registry);
+  const fingerprintChanges = baseline ? Object.keys(current.fingerprints).filter(
+    (f) => current.fingerprints[f] === null || baseline.fingerprints?.[f] !== current.fingerprints[f],
+  ) : [];
+  if (git(root, ["rev-parse", "--is-inside-work-tree"])?.trim() !== "true")
+    return { git: false, base: null, committed: [], dirty: fingerprintChanges, unknown: !baseline };
   const prefix = normalizePath(git(root, ["rev-parse", "--show-prefix"])?.trim() ?? "");
   const inside = (f) => !prefix || f.startsWith(prefix + "/");
   const rel = (f) => (prefix ? f.slice(prefix.length + 1) : f);
-  const clean = (list) =>
-    list
-      .map(normalizePath)
-      .filter(inside)
-      .map(rel)
-      .filter((f) => !f.startsWith(".uiux/"));
-  const base = git(root, ["log", "-1", "--format=%H", "--", ".uiux/registry.json"])?.trim() || null;
-  const lines = (s) => (s ?? "").split("\n").filter(Boolean);
-  const committed = base ? lines(git(root, ["diff", "--name-only", base + "..HEAD"])) : [];
-  const dirty = lines(git(root, ["status", "--porcelain", "-uall"])).map((l) => l.slice(3).replace(/^.* -> /, ""));
-  return { git: true, base, committed: clean(committed), dirty: clean(dirty) };
+  const clean = (list) => list.map(normalizePath).filter(inside).map(rel).filter((f) => !f.startsWith(".uiux/"));
+  const base = baseline?.commit ?? (git(root, ["log", "-1", "--format=%H", "--", ".uiux/registry.json"])?.trim() || null);
+  const names = (value) => (value ?? "").split("\0").filter(Boolean);
+  const committedRaw = base ? git(root, ["diff", "--no-renames", "--name-only", "-z", base + "..HEAD"]) : null;
+  const dirtyRaw = git(root, ["status", "--porcelain=v1", "-z", "--no-renames", "-uall"]);
+  const dirty = names(dirtyRaw).map((line) => line.slice(3));
+  return {
+    git: true, base, committed: clean(names(committedRaw)),
+    dirty: [...new Set([...clean(dirty), ...fingerprintChanges])],
+    unknown: (!base && !baseline) || (!!base && committedRaw === null) || dirtyRaw === null,
+  };
 }
 
 export function projectNotes(root) {
@@ -307,11 +332,6 @@ export function projectNotes(root) {
   return out;
 }
 
-const owns = (e, f) =>
-  [...(e.sourceFiles ?? []), ...(e.dependencies ?? [])].some(
-    (y) => f === y || f.startsWith(y + "/") || y.startsWith(f + "/"),
-  );
-
 /** Which saved design entities does each changed file affect, and which are protected. */
 export function affected(registry, files) {
   const protectedLevels = new Set(["approved", "locked", "protected"]);
@@ -319,7 +339,7 @@ export function affected(registry, files) {
     .map((e) => ({
       id: e.id,
       protection: e.protection ?? "open",
-      files: files.filter((f) => owns(e, f)),
+      files: impactFiles(e, files),
       guarded: protectedLevels.has(e.protection),
     }))
     .filter((x) => x.files.length);
@@ -381,8 +401,8 @@ export function renderCheck({ scanned, truncated, findings, guards, notes, chang
 
 export function renderStatus({ changes, hits, notes, stale }) {
   const out = [];
-  if (!changes.git)
-    return "Not a git repository: cannot tell what changed since the last session. Treat saved checks as unverified.";
+  if (!changes.git) out.push("Not a git repository: checking registered file fingerprints only.");
+  if (changes.unknown) out.push("Baseline incomplete or unavailable; saved checks cannot be assumed current.");
   out.push(
     changes.base
       ? `Last design state was saved at commit ${changes.base.slice(0, 7)}.`
