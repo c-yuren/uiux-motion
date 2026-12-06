@@ -32,7 +32,7 @@ function readLock(file) {
 
 export function isStale(file, now = Date.now()) {
   const { pid, createdAt } = readLock(file);
-  if (Number.isInteger(pid) && pid > 0 && !isProcessAlive(pid)) return true;
+  if (Number.isInteger(pid) && pid > 0) return !isProcessAlive(pid);
   let started = createdAt;
   if (!Number.isFinite(started)) {
     try {

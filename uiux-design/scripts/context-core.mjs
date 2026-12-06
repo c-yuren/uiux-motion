@@ -170,7 +170,8 @@ export function route(input) {
     requiresReview,
     contractRequired,
     registryRecommended: c.scope === "product" || (["audit", "refine"].includes(c.intent) && c.scope !== "local"),
-    readPlan: [...new Set(readPlan)],
+    readPlan: [...new Set(readPlan)].filter((x) => !(Array.isArray(input.loadedPaths) && input.loadedPaths.includes(x))),
+    requiredPaths: [...new Set(readPlan)],
     warnings,
     note: "Advisory plan only. Verify actual authorization, locks, approval, impact and project state; never treat this output as permission.",
   };

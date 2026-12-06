@@ -68,13 +68,13 @@ test("lock left by a dead process is reclaimed (JSON and legacy pid-only formats
   }
 });
 
-test("lock of a live process is stale only after the timeout", () => {
+test("lock of a live process is not reclaimed based on age", () => {
   const dir = tempDir();
   const file = path.join(dir, ".write.lock");
   try {
     fs.writeFileSync(file, JSON.stringify({ pid: process.pid, createdAt: Date.now() }));
     assert.equal(isStale(file), false);
-    assert.equal(isStale(file, Date.now() + STALE_AFTER_MS + 1000), true);
+    assert.equal(isStale(file, Date.now() + STALE_AFTER_MS + 1000), false);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

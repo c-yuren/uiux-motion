@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { geometryModel, geometryHtml } from "./spec-geometry.mjs";
 import { crowdedPadding, nestedRadius, minPadding, borderWidth, firstRadius } from "./geometry-core.mjs";
 // Design spec sheet: one JSON is the source of truth, the single-file HTML is generated from it.
@@ -74,6 +75,18 @@ const tokenSet = (spec) =>
     ...Object.keys(spec.motion ?? {}),
   ]);
 
+// Canonical design content, independent of JSON key ordering and approval metadata.
+export function designHash(spec) {
+  const canonical = (v) => {
+    if (Array.isArray(v)) return v.map(canonical);
+    if (v && typeof v === "object")
+      return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
+    return v;
+  };
+  const { approval, ...design } = spec;
+  return createHash("sha256").update(JSON.stringify(canonical(design))).digest("hex");
+}
+
 export function validate(spec) {
   const errors = [],
     warnings = [];
@@ -86,6 +99,8 @@ export function validate(spec) {
     err("approval.status must be pending, approved or changes-requested");
   else if (ap.status === "approved" && !(ap.by && ap.at && ap.quote))
     err("An approved spec needs approval.by, approval.at and approval.quote (the user's own words)");
+  else if (ap.status === "approved" && ap.designHash !== designHash(spec))
+    err("Approval is missing or stale: reset to pending and obtain approval for the current design");
   const colors = Object.entries(spec.color ?? {});
   if (!colors.length) err("color must define at least one token");
   let withDark = 0;
@@ -565,11 +580,17 @@ export function checkHtml(html) {
   for (const r of expected)
     for (const [t, x] of Object.entries(r.results))
       if (x.grade === "FAIL") warnings.push(`Contrast ${r.name} (${t}) is ${x.ratio}:1, below 3:1`);
+  // Deterministic regeneration catches missing rows/states and injected markup.
+  if (html !== build(spec)) errors.push("Sheet differs from the complete generated HTML; rebuild from JSON");
   if (html.length > 400 * 1024) warnings.push("Sheet is larger than 400 KB");
   return { errors, warnings, spec };
 }
 
 export function approve(spec, { by, quote, at }) {
-  if (!by || !quote) throw Error("approve needs --by and --quote (the user's own words)");
-  return { ...spec, approval: { status: "approved", by, at, quote } };
+  if (typeof by !== "string" || !by.trim() || typeof quote !== "string" || !quote.trim())
+    throw Error("approve needs --by and --quote (the user's own words)");
+  const pending = { ...spec, approval: { status: "pending" } };
+  const result = validate(pending);
+  if (result.errors.length) throw Error(result.errors.join("\n"));
+  return { ...spec, approval: { status: "approved", by, at, quote, designHash: designHash(spec) } };
 }
