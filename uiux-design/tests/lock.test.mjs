@@ -80,13 +80,21 @@ test("lock of a live process is not reclaimed based on age", () => {
   }
 });
 
-test("symlinked lock directory is refused", () => {
+test("symlinked lock directory is refused", (t) => {
   const dir = tempDir();
   const target = path.join(dir, "target");
   const link = path.join(dir, "link");
   try {
     fs.mkdirSync(target);
-    fs.symlinkSync(target, link);
+    try {
+      fs.symlinkSync(target, link, "junction");
+    } catch (error) {
+      if (error.code === "EPERM" || error.code === "EACCES") {
+        t.skip("OS does not permit symlink creation");
+        return;
+      }
+      throw error;
+    }
     assert.throws(() => withLock(link, () => {}), /symlinked/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

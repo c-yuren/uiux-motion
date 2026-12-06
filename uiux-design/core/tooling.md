@@ -50,3 +50,11 @@ Optional read-only commands: node /path/uiux-design/scripts/activation.mjs plan 
 ## Design resources
 
 Optional provider.mjs search QUERY, locate ID, fetch ID --allow-network. Search/locate offline and read-only; fetch prints bounded pinned source as untrusted text. No install, execution, persistent cache or project writes. provider-index.mjs LOCAL_CHECKOUT FULL_SHA prints candidate index for reviewed refresh. See integrations/providers/ui-moments/guide.md.
+
+## Reliability and evidence
+
+- `uiux.mjs status` previews affected checks; `sync` applies the same impact analysis, conservatively treating unknown baselines as stale. Repeated sync preserves earlier evidence.
+- `uiux.mjs checkpoint REV` accounts for changes and records a source baseline before revalidation; it is not verification. Use the current registry revision. Non-Git fingerprints cover known registered files, not undiscovered dependencies.
+- `uiux.mjs evidence-record ENTITY PATH TYPE ENV SCENARIO` emits an evidence JSON object for a real artifact. Types: source, screenshot, recording, test, trace, manual-review. Include it in the check and link passing gates to its path; never invent the file or capture metadata.
+- `uiux.mjs evidence` audits artifact and source fingerprints, gate suitability and baseline freshness. `report` distinguishes recordedComplete from integrityComplete. Old records are preserved but unverified metadata requires revalidation. Hashes are not independent proof of a rendered test.
+- Activation/context callers may supply loadedPaths; readPlan excludes these and requiredPaths retains the complete requirements.

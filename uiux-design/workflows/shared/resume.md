@@ -5,3 +5,5 @@
 3. Continue only the remaining approved work. Decisions still marked proposed stay proposals until the user approves them; ask once, clearly, instead of implementing them.
 4. Preserve other agents' modifications and uncommitted work; save state and a new checkpoint before finishing.
 5. Open your reply with where things stand in one or two lines (done, in progress, waiting on the user), then the usual report order.
+
+If the baseline is unknown, do not trust saved checks. Use status/sync, then checkpoint with the current registry revision before recording new verification. Recheck evidence and actual behavior; a checkpoint does not establish correctness.

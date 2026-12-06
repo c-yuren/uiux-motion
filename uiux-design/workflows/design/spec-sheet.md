@@ -26,3 +26,5 @@ A reviewable, single-file specification a person can open by double-click and an
 2. Check the sheet in a browser when one is available: states render, live instances respond, light and dark both read well, nothing overflows at the narrow breakpoint. Say which of these you did not check.
 3. Read [geometry](../../modules/visual/geometry.md) for radius against padding, icons and nesting; `validate` warns when a component's side padding crowds its radius, and, for components that list `contains: [ids]`, when a child's radius is not concentric with its parent's (outer radius minus padding and border).
 4. Keep the JSON honest: n/a reasons must be true, contrast failures stay visible (the validator warns, it does not hide them).
+
+Approval is bound to the canonical design JSON hash. Any changed design or old approval without a hash requires a new user decision. Reset approval to pending, regenerate the sheet and request approval again. HTML check also compares against complete deterministic regeneration (ignoring line-ending differences); rebuild rather than manually editing generated markup.
