@@ -46,6 +46,10 @@ const skill = read("uiux-design/SKILL.md").replace(/\r\n/g, "\n");
 const front = /^---\n([\s\S]*?)\n---/.exec(skill)?.[1] ?? "";
 if (!/^name: uiux-design$/m.test(front)) fail("SKILL.md front matter must contain 'name: uiux-design'");
 if (!/^description: .{20,}/m.test(front)) fail("SKILL.md front matter must contain a description");
+// Agent Skills specification: description is 1-1024 characters; hosts reject longer values on upload.
+const description = /^description: (.*)$/m.exec(front)?.[1] ?? "";
+if ([...description].length > 1024)
+  fail(`SKILL.md description is ${[...description].length} characters; the Agent Skills limit is 1024`);
 if (!/^license: Apache-2\.0$/m.test(front)) fail("SKILL.md front matter must declare license Apache-2.0");
 
 // JSON syntax

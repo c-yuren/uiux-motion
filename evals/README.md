@@ -47,3 +47,7 @@ The hierarchy sentence helped: the customer report email query went from 2/5 to 
 Two validation queries are borderline and swing between runs with the same description (the modal focus and reduced-motion audit query triggered 2/3, 0/3, 1/5 and 3/5 across runs; the 40-column table query 2/3, 0/3, 4/5 and 4/5). Compare descriptions with at least 5 runs per query, and read a single 0/3 on a borderline query as noise until a second run agrees. Every should-not-trigger query stayed at 0 triggers in all runs.
 
 The current description was tuned after seeing which validation queries were borderline. It states the categories generally (accessibility and motion handling of dialogs, menus and forms; reorganizing dense or wide data and layouts) without reusing query wording, but the validation set is no longer fully unseen: treat its 8/8 as optimistic and collect fresh queries before the next change.
+
+## 1.4.3: shortened description (not yet measured)
+
+The description was shortened from 1167 to 875 characters to fit the 1024-character limit. Every category is kept, but the wording changed, so the scores above no longer describe the current text. Before the next change, run the main and validation sets plus a new unseen set, 5 runs per query, with only one copy of the skill visible.

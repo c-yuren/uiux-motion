@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "kpi-table-mobile",
+      "lang": "en",
+      "start": "empty",
+      "prompt": "Build a single HTML page showing this quarter's sales KPIs for a regional manager: revenue, gross margin, new customers, churn, average order value and top 5 products, each with the change versus last quarter. They read it on a phone between meetings and need the story in 10 seconds. Use made-up but plausible numbers.",
+      "widths": [375, 1280],
+      "focus": ["Hierarchy", "Legibility"]
+    },
+    {
+      "id": "settings-form-states",
+      "lang": "en",
+      "start": "empty",
+      "prompt": "Create an account settings page (single HTML file) with name, email, password change and notification preferences. Saving can fail. Make it feel trustworthy and calm.",
+      "widths": [375, 1024],
+      "focus": ["States", "Consistency"]
+    },
+    {
+      "id": "zh-clinic-booking",
+      "lang": "zh-Hant",
+      "start": "empty",
+      "prompt": "幫一間台北的家庭診所做一個線上掛號頁面（單一 HTML 檔）：選科別、醫師、日期時段，填姓名與電話後送出。主要使用者是 50 歲以上的長輩，常用手機操作。",
+      "widths": [375, 768],
+      "focus": ["Legibility", "Fit", "States"]
+    },
+    {
+      "id": "zh-article-reading",
+      "lang": "zh-Hant",
+      "start": "empty",
+      "prompt": "做一個中文長文閱讀頁（單一 HTML 檔），內容是一篇約 1500 字的科技評論，包含標題、作者、發布日期、內文小標、引言與圖說。要舒服好讀，支援深色模式。內文請自行撰寫。",
+      "widths": [375, 1440],
+      "dark": true,
+      "focus": ["Legibility", "Restraint"]
+    },
+    {
+      "id": "refine-fixture-app",
+      "lang": "en",
+      "start": "evals/existing-project/fixture-app",
+      "prompt": "This app works but looks unfinished. Polish the visual design so it feels like a real product. Keep the locked brand header as it is.",
+      "widths": [380, 1000],
+      "focus": ["Consistency", "Hierarchy", "Restraint"]
+    },
+    {
+      "id": "empty-and-loading",
+      "lang": "en",
+      "start": "empty",
+      "prompt": "Build a project list screen for a small team task app (single HTML file). Show it in three states I can switch between with buttons at the top: loading, empty (no projects yet) and a list of 8 projects with status and due date.",
+      "widths": [375, 1280],
+      "focus": ["States", "Fit"]
+    }
+  ]
+}

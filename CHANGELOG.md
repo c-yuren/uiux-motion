@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.3 — Description limit and design-quality evaluation
+
+- The skill description is now 875 characters (was 1167). The Agent Skills specification caps it at 1024, and hosts can reject a longer one on upload. Same trigger categories, tighter wording; not yet re-measured with the trigger sets (see `evals/README.md`).
+- `npm run check` now fails when the description exceeds 1024 characters.
+- New `evals/design-quality/`: tasks and a blind pairwise protocol that compare the rendered result with and without the skill, because the existing evaluations mostly measure safe behaviour and barely separate the two.
+
 ## 1.4.2 — Core reliability
 
 - Unified impact analysis, idempotent invalidation, checkpoint fingerprints and safer Git path handling.
