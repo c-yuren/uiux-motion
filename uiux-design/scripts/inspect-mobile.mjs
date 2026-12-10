@@ -6,7 +6,7 @@ const isAndroidLayout = (file) => /\.xml$/i.test(file) && /(^|\/)res\/layout[^/]
 /** Iterate JSX/HTML start tags named `names`; the end `>` is found outside {...} so arrow functions do not cut it short. */
 export function* tags(text, names) {
   const start = new RegExp(`(?<![\\w.$])<(${names})(?=[\\s/>])`, "g");
-  for (let m; (m = start.exec(text));) {
+  for (let m; (m = start.exec(text)); ) {
     let depth = 0,
       i = m.index + m[0].length;
     for (; i < text.length; i++) {

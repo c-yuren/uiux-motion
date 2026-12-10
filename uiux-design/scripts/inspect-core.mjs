@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { extraRules } from "./inspect-extra.mjs";
 import { mobileRules, isReactNative } from "./inspect-mobile.mjs";
 import { nestingRules } from "./inspect-nesting.mjs";
+import { webRules } from "./inspect-web.mjs";
 
 export const EXCLUDED = new Set([
   "node_modules",
@@ -232,6 +233,7 @@ export function inspectFiles(inputs) {
   extraRules(all, add);
   mobileRules(all, add);
   nestingRules(all, add);
+  webRules(all, add);
   if (motionSeen && !reducedSeen)
     add("no-reduced-motion", {
       severity: "fix-first",

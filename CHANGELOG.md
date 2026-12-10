@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.4 — Sharper check, CJK typography, shorter entry file
+
+- `check` resolves CSS custom properties for text contrast (`color: var(--muted)` was invisible to it), using the first definition so dark-theme overrides do not hide light-theme problems.
+- `check` flags tap and click targets under 24px (WCAG 2.2), unless padded or inline.
+- `check` flags Chinese, Japanese and Korean typography problems: italic, negative letter-spacing, body line height under 1.5, no CJK font in any stack, and CJK content on a page declared as another language. These rules need real CJK content (at least 20 characters and a tenth of the visible letters), so a few sample glyphs on a Latin page do not trigger them.
+- New `modules/visual/cjk.md`: language and font stacks, setting text, line breaking, punctuation, long strings and IME composition. Linked from the visual guide and from SKILL.md.
+- SKILL.md is about 11% shorter: the capability fallback, minimum bar and start steps no longer repeat the same permission, confirmation and verification rules; every rule and link is kept.
+
 ## 1.4.3 — Description limit and design-quality evaluation
 
 - The skill description is now 875 characters (was 1167). The Agent Skills specification caps it at 1024, and hosts can reject a longer one on upload. Same trigger categories, tighter wording; not yet re-measured with the trigger sets (see `evals/README.md`).
