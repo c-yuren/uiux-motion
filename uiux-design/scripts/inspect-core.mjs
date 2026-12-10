@@ -403,12 +403,19 @@ export function protectedEntities(registry) {
 const place = (w) => `${w.file}${w.line ? ":" + w.line : ""}${w.note ? " (" + w.note + ")" : ""}`;
 const HEAD = { "fix-first": "Fix first", "worth-fixing": "Worth fixing", "nice-to-have": "Nice to have" };
 
-export function renderCheck({ scanned, truncated, findings, guards, notes, changes }) {
+export function renderCheck({ scanned, truncated, findings, guards, notes, changes, rendered }) {
   const out = [];
   out.push(`UIUX check: ${scanned} source files scanned${truncated ? " (stopped early, large project)" : ""}`);
-  out.push(
-    "This is a static scan. It cannot see the rendered page, states, data or intent, so treat it as a starting list.",
-  );
+  if (rendered?.ran)
+    out.push(
+      `Also opened ${rendered.url} in a headless browser at ${rendered.widths.map((w) => w + "px").join(", ")}; findings marked (measured) come from that render. Screenshots: ${rendered.screenshots.join(", ")}`,
+      "Only the first screen state was measured: no clicks, data changes, hover or error states.",
+    );
+  else
+    out.push(
+      "This is a static scan. It cannot see the rendered page, states, data or intent, so treat it as a starting list.",
+    );
+  if (rendered && !rendered.ran) out.push(`Render check not run: ${rendered.reason}`);
   out.push("");
   const lines = [];
   for (const g of guards)
@@ -438,7 +445,9 @@ export function renderCheck({ scanned, truncated, findings, guards, notes, chang
     out.push("");
   }
   out.push(
-    "What a scan cannot tell you: empty, loading and error states, layout at small widths, contrast in context, whether motion feels right, and whether any of this was intentional.",
+    rendered?.ran
+      ? "What this cannot tell you: other states (empty, loading, error, hover, open menus), dark mode unless the page starts in it, whether motion feels right, and whether any of this was intentional."
+      : "What a scan cannot tell you: empty, loading and error states, layout at small widths, contrast in context, whether motion feels right, and whether any of this was intentional. Add --render <page> to measure a real render when Playwright is installed.",
   );
   if (findings.length)
     out.push(

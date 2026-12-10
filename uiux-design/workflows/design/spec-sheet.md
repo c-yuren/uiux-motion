@@ -28,3 +28,8 @@ A reviewable, single-file specification a person can open by double-click and an
 4. Keep the JSON honest: n/a reasons must be true, contrast failures stay visible (the validator warns, it does not hide them).
 
 Approval is bound to the canonical design JSON hash. Any changed design or old approval without a hash requires a new user decision. Reset approval to pending, regenerate the sheet and request approval again. HTML check also compares against complete deterministic regeneration (ignoring line-ending differences); rebuild rather than manually editing generated markup.
+
+## Tokens in and out
+
+- `spec.mjs import tokens.json design-spec.json [--dark tokens.dark.json]` reads W3C Design Tokens (DTCG) such as Figma variable or Tokens Studio exports: aliases, rem and object units, colour objects, typography composites, and dark values in `$extensions.mode.dark` or a second file. Example components that need tokens the file lacks are left out and listed; add components with the project's own token names before `build`. Approval always starts pending.
+- `spec.mjs export design-spec.json css|tailwind|tailwind3|dtcg [OUT]` writes CSS custom properties (light, dark by preference and `[data-theme]`), a Tailwind v4 `@theme`, a Tailwind v3 `theme.extend` that points at those CSS variables, or DTCG JSON. It warns when the spec is not approved yet; it never overwrites an existing file.

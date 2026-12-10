@@ -64,3 +64,34 @@ test("a page with Chinese content declared as English is flagged", () => {
   const page = `<html lang="en"><body><p>${zh}</p></body></html>`;
   assert.ok(ids([{ file: "index.html", text: page }]).includes("cjk-lang-mismatch"));
 });
+
+test("Tailwind classes are checked only in Tailwind projects", () => {
+  const css = { file: "index.css", text: '@import "tailwindcss";' };
+  const app = {
+    file: "App.tsx",
+    text: `export const A = () => (<main>
+<p className="text-gray-400 italic tracking-tight leading-tight">${zh}</p>
+<p className="bg-gray-800 text-gray-300">${zh}</p>
+<button className="h-5 w-5 outline-none transition-all animate-pulse">x</button>
+<button className={cn("h-10 px-4 outline-none focus-visible:ring-2")}>Save</button>
+</main>);`,
+  };
+  const found = inspectFiles([css, app]);
+  const get = (id) => found.find((f) => f.id === id);
+  assert.equal(get("low-contrast-text").count, 1, "light text on a dark background is fine");
+  assert.equal(get("small-target").where[0].note, "<button> h-5");
+  assert.equal(get("focus-removed").count, 1, "outline-none with a focus ring is fine");
+  for (const id of ["transition-all", "no-reduced-motion", "cjk-italic", "cjk-negative-tracking", "cjk-tight-leading"])
+    assert.ok(get(id), id);
+  assert.ok(
+    !inspectFiles([
+      css,
+      { ...app, text: app.text.replace("animate-pulse", "motion-reduce:animate-none animate-pulse") },
+    ]).some((f) => f.id === "no-reduced-motion"),
+  );
+  // Same markup without Tailwind: class names are not interpreted.
+  assert.deepEqual(
+    inspectFiles([app]).filter((f) => ["small-target", "cjk-italic", "low-contrast-text"].includes(f.id)),
+    [],
+  );
+});

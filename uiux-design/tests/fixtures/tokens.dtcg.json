@@ -1,0 +1,16 @@
+{
+  "color": {
+    "$type": "color",
+    "base": { "blue-600": { "$value": "#2563eb" }, "gray-900": { "$value": "#111827" }, "white": { "$value": "#ffffff" } },
+    "surface": { "$value": "{color.base.white}", "$extensions": { "mode": { "dark": "#0b0f17" } } },
+    "text": { "$value": "{color.base.gray-900}", "$extensions": { "mode": { "dark": "#e5e7eb" } } },
+    "accent": { "$value": { "colorSpace": "srgb", "components": [0.145, 0.388, 0.922] } }
+  },
+  "spacing": { "$type": "dimension", "1": { "$value": "4px" }, "2": { "$value": "0.5rem" } },
+  "radius": { "$type": "dimension", "md": { "$value": { "value": 8, "unit": "px" } } },
+  "duration": { "fast": { "$type": "duration", "$value": "120ms" } },
+  "easing": { "out": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] } },
+  "font": { "body": { "$type": "fontFamily", "$value": ["Inter", "PingFang TC", "sans-serif"] } },
+  "typography": { "body": { "$type": "typography", "$value": { "fontFamily": "{font.body}", "fontSize": "16px", "lineHeight": 1.6, "fontWeight": 400, "letterSpacing": "0em" } } },
+  "shadow": { "card": { "$type": "shadow", "$value": "0 1px 2px #0002" } }
+}

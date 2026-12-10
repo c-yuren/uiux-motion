@@ -1,6 +1,7 @@
 // Web CSS checks that need a little parsing: colours set through custom properties, small hit targets,
 // and Chinese/Japanese/Korean typography. Candidates only; a real render decides.
 import { contrastOnWhite } from "./inspect-extra.mjs";
+import { tailwindRules } from "./inspect-tailwind.mjs";
 
 const CJK = /[぀-ヿ㐀-䶿一-鿿가-힯豈-﫿]/;
 const CJK_LANG = /^(zh|ja|ko)\b/i;
@@ -178,6 +179,14 @@ export function webRules(files, add) {
           );
       }
   }
+  const tw = tailwindRules(files, add, { cjkProject });
+  if (tw.motion && !tw.reduced && !files.some(({ text }) => /prefers-reduced-motion/i.test(text)))
+    add("no-reduced-motion", {
+      severity: "fix-first",
+      title: "Animations ignore the reduced-motion setting",
+      why: "People who get motion sickness turn this OS setting on; the interface should respect it.",
+      fix: "Add a @media (prefers-reduced-motion: reduce) block that removes or shortens movement (in Tailwind: motion-reduce: variants).",
+    });
   if (cjkProject && fontFamilySeen && !cjkFontSeen)
     add(
       "cjk-no-font",

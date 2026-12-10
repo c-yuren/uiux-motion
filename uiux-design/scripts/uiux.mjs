@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { withLock } from "./lock.mjs";
+import { renderInspect } from "./render-core.mjs";
+import { planFixes, previewDiff, FIXABLE } from "./fix-core.mjs";
+const SEVERITY_ORDER = { "fix-first": 0, "worth-fixing": 1, "nice-to-have": 2 };
 import { recordEvidence, checkEvidence, evidenceReport } from "./evidence-core.mjs";
 import {
   listFiles,
@@ -164,9 +167,30 @@ function scan() {
   });
 }
 const hasRegistry = () => fs.existsSync(reg);
-function check(json) {
+const option = (a, name) => {
+  const i = a.indexOf(name);
+  return i >= 0 ? a[i + 1] : undefined;
+};
+async function check(a) {
+  const json = a.includes("--json");
   const { files, truncated } = listFiles(root);
   const findings = inspectFiles(files.map((file) => ({ file, text: fs.readFileSync(path.join(root, file), "utf8") })));
+  const target = option(a, "--render");
+  let rendered = null;
+  if (target) {
+    const widths = (option(a, "--widths") ?? "375,1280")
+      .split(",")
+      .map(Number)
+      .filter((n) => n >= 240 && n <= 3840);
+    rendered = await renderInspect({
+      root,
+      target,
+      widths: widths.length ? widths : [375, 1280],
+      out: option(a, "--out"),
+    });
+    findings.push(...rendered.findings);
+    findings.sort((x, y) => SEVERITY_ORDER[x.severity] - SEVERITY_ORDER[y.severity] || y.count - x.count);
+  }
   const registry = hasRegistry() ? read(reg) : null;
   const result = {
     scanned: files.length,
@@ -175,9 +199,41 @@ function check(json) {
     guards: protectedEntities(registry),
     notes: projectNotes(root),
     changes: changesSince(root, registry),
+    rendered,
   };
+  if (a.includes("--fix")) return fix(a, json, result, files);
   if (json) print(result);
   else console.log(renderCheck(result));
+}
+function fix(a, json, result, files) {
+  const chosen = option(a, "--fix");
+  const pick = !chosen || chosen.startsWith("--") || chosen === "all" ? null : chosen.split(",");
+  const ids = result.findings
+    .map((f, i) => ({ f, n: String(i + 1) }))
+    .filter(({ f, n }) => (pick ? pick.includes(n) || pick.includes(f.id) || pick.includes(f.severity) : FIXABLE[f.id]))
+    .map(({ f }) => f.id);
+  const blocked = new Set([...result.guards.flatMap((g) => g.files), ...(result.changes?.working ?? [])]);
+  const texts = files.map((file) => ({ file, text: fs.readFileSync(path.join(root, file), "utf8") }));
+  const plan = planFixes(result.findings, texts, blocked, ids);
+  const apply = a.includes("--apply");
+  if (apply) for (const e of plan.edits) fs.writeFileSync(path.join(root, e.file), e.after);
+  if (json)
+    return print({
+      applied: apply,
+      edits: plan.edits.map(({ file, reasons }) => ({ file, reasons })),
+      skipped: plan.skipped,
+    });
+  const out = [];
+  if (!plan.edits.length) out.push("No safe automatic fix for the chosen findings.");
+  else {
+    out.push(apply ? "Applied these fixes:" : "Proposed fixes (preview only; nothing was changed):", "");
+    for (const e of plan.edits) out.push(`${e.file}: ${e.reasons.join("; ")}`, previewDiff(e), "");
+    if (!apply)
+      out.push("To write them, run the same command with --apply. Review the result in a real render afterwards.");
+    else out.push("Check the result in a real render, then commit or revert as you see fit.");
+  }
+  for (const s of plan.skipped) out.push(`Not changed: ${s.id}: ${s.reason}`);
+  console.log(out.join("\n"));
 }
 function status(apply, json) {
   const calculate = () => {
@@ -227,7 +283,7 @@ try {
       scan();
       break;
     case "check":
-      check(a.includes("--json"));
+      await check(a);
       break;
     case "status":
       status(false, a.includes("--json"));
@@ -277,7 +333,7 @@ try {
       break;
     default:
       throw Error(
-        "Usage: uiux.mjs check [--json]|status [--json]|sync|checkpoint REV|evidence|evidence-record ENTITY PATH TYPE ENV SCENARIO|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
+        "Usage: uiux.mjs check [--json] [--render FILE|LOCAL_URL [--widths 375,1280] [--out DIR]] [--fix [--apply]]|status [--json]|sync|checkpoint REV|evidence|evidence-record ENTITY PATH TYPE ENV SCENARIO|init|scan|list|report|templates [query]|add REV FILE|append-check REV ENTITY FILE|patch REV ENTITY CHECK FILE|scope REV FILE|invalidate REV FILE|migrate REV",
       );
   }
 } catch (e) {

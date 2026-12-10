@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 — Rendered checks, safe fixes, Tailwind and design tokens
+
+- `check --render FILE|localhost URL`: opens the page in a headless browser through an already-installed Playwright and measures text contrast on the real background, sideways overflow, controls under 24px, small text, console errors, focus that does not change on Tab, and animations still running under reduced motion, with screenshots per width. Installs nothing; explains how to enable it when Playwright or a browser is missing. Localhost and project files only.
+- `check --fix`: previews low-risk fixes as a diff (shared `:focus-visible` outline, reduced-motion block, removing zoom blocking); `--apply` writes them. Never touches protected or uncommitted files; judgement calls stay findings.
+- Tailwind projects: `check` reads utility classes for light text (unless on a dark background), small controls, `outline-none` without a focus ring, `transition-all`, tiny arbitrary text sizes, missing `motion-reduce:` variants, and CJK italic, tracking and leading. Only runs when the project shows Tailwind.
+- Design tokens: `spec.mjs import` reads W3C Design Tokens (Figma variables, Tokens Studio) into a spec, including aliases, units, colour objects, typography and dark mode; `spec.mjs export` writes CSS variables, Tailwind v4 `@theme`, Tailwind v3 `theme.extend` or DTCG. Round trips are lossless for the spec's token sections.
+- New `modules/visual/slides.md` for creating, restyling and reviewing decks alongside file-format skills, added to the SKILL.md task table; `cjk.md` gains native app notes (locale and glyphs, fonts, line height, IME) for SwiftUI, Compose and Flutter.
+
 ## 1.4.4 — Sharper check, CJK typography, shorter entry file
 
 - `check` resolves CSS custom properties for text contrast (`color: var(--muted)` was invisible to it), using the first definition so dark-theme overrides do not hide light-theme problems.
