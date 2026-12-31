@@ -58,7 +58,7 @@ export function normalizeContext(input) {
   );
   const domains = unique(
     input.domains ?? [],
-    ["visual", "motion", "information", "interaction", "creativity", "templates"],
+    ["visual", "motion", "information", "interaction", "creativity", "templates", "aesthetics"],
     "domains",
   );
   if (input.manualReview !== undefined && typeof input.manualReview !== "boolean") throw Error("Invalid manualReview");

@@ -67,7 +67,7 @@ export function planActivation(input, settings) {
     !["auto", "force", "off"].includes(request)
   )
     throw Error("Invalid activation context");
-  const allowed = ["visual", "motion", "information", "interaction", "creativity", "templates"],
+  const allowed = ["visual", "motion", "information", "interaction", "creativity", "templates", "aesthetics"],
     domains = input.domains ?? [];
   if (!Array.isArray(domains) || domains.some((x) => !allowed.includes(x)) || new Set(domains).size !== domains.length)
     throw Error("Invalid domains");

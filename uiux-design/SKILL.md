@@ -1,12 +1,12 @@
 ---
 name: uiux-design
 license: Apache-2.0
-description: Use for front-end and visual design work on user-facing products: building, redesigning, polishing or auditing interfaces, layouts, typography, color, icons, charts and information graphics, motion, gestures, interaction feedback, keyboard/focus and loading or error states. Also use when reviewing how existing components such as dialogs, menus and forms behave (accessibility, motion), reorganizing dense or wide data and layouts across device sizes, or deciding information hierarchy (what to emphasize, group or simplify in tables, reports and dashboards). Covers design-system work (tokens, type scales, unifying styles, brand consistency), exploring alternative directions, adapting templates, design spec sheets and handoff, and visual presentation in documents or slides. Skip backend, data-processing, testing, tooling or pure-logic code with no visual or UX impact.
+description: Use for front-end and visual design work on user-facing products, including building, redesigning, polishing or auditing interfaces, layouts, typography, color, icons, charts and information graphics, motion, gestures, interaction feedback, keyboard/focus and loading or error states. Use for aesthetic critique, comparing brand fit and explaining why a UI feels generic or unpolished (太像套版、缺乏質感). Also use when reviewing how existing components such as dialogs, menus and forms behave (accessibility, motion), reorganizing dense or wide data and layouts across device sizes, or deciding information hierarchy (what to emphasize, group or simplify in tables, reports and dashboards). Covers design-system work (tokens, type scales, unifying styles, brand consistency), exploring alternative directions, adapting templates, design spec sheets and handoff, and visual presentation in documents or slides. Skip backend, data-processing, testing, tooling or pure-logic code with no visual or UX impact.
 ---
 
 # UIUX Design
 
-One skill, six specialist modules, composable product/platform profiles, task intents and Design/Produce stages. Aim for meaningful, distinctive, accessible design, not superficial decoration or template imitation. Motion and visual presentation may overlap; route by purpose, not whether pixels move.
+One skill, seven specialist modules, composable product/platform profiles, task intents and Design/Produce stages. Aim for meaningful, distinctive, accessible design. Choose specialists by purpose, including when motion and visual presentation overlap.
 
 ## Activation gate
 
@@ -44,6 +44,8 @@ Before your first edit or report, open every file in the row for your task, even
 
 ## Specialist entry points
 
+For requests like “這版太像套版” or “哪一版更符合品牌？”, load [Aesthetics](modules/aesthetics/guide.md) alongside the relevant specialists. Infer the need from the brief in any language. Use the intended impression to guide design decisions and check the result against available visual evidence. Keep critique read-only unless changes are requested. Skip aesthetic review for unrelated local fixes.
+
 | Module                                      | Read when                                                                       |
 | ------------------------------------------- | ------------------------------------------------------------------------------- |
 | [Visual](modules/visual/guide.md)           | Layout, art direction, type, color, icons, materials, static or ambient effects |
@@ -51,6 +53,7 @@ Before your first edit or report, open every file in the row for your task, even
 | [Motion](modules/motion/guide.md)           | Transitions, gestures, timing, physics, choreography, interruption              |
 | [Interaction](modules/interaction/guide.md) | Affordance, flow, feedback, keyboard, touch, async states                       |
 | [Creativity](modules/creativity/guide.md)   | Original approaches, alternatives, anti-generic design                          |
+| [Aesthetics](modules/aesthetics/guide.md)   | Visual judgment, brand fit, comparison of alternatives and design critique      |
 | [Templates](modules/templates/guide.md)     | Local patterns, assets, external reference, adaptation, licensing               |
 
 ## Optional design resources

@@ -2,7 +2,7 @@
 
 English | [繁體中文](README.zh-TW.md)
 
-A unified agent skill for visual, information, motion and interaction design, creative exploration, templates and systematic UI/UX refinement. One skill, six specialist modules loaded on demand.
+A unified agent skill for visual, information, motion and interaction design, creative exploration, aesthetic judgment, templates and systematic UI/UX refinement. One skill, seven specialist modules loaded on demand.
 
 **The repository keeps its original name, uiux-motion.** The canonical installable skill is [`uiux-design/`](uiux-design/SKILL.md). The earlier motion tooling is kept in `uiux-motion/` only as thin compatibility wrappers; it is not a second skill.
 
@@ -14,6 +14,7 @@ Recommended: install at user level and rely on relevance-based L0–L4 activatio
 
 ## Usage
 
+- Use [Aesthetics](uiux-design/modules/aesthetics/guide.md) to compare these two versions. Which fits our brand better, what feels generic, and what should we keep? Give feedback only.
 - Use uiux-design to redesign the visual presentation of this dashboard.
 - Use uiux-design in motion mode to refine all existing interaction animations.
 - Use uiux-design to audit the entire application, including missing feedback and visual opportunities.

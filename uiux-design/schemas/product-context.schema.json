@@ -79,7 +79,7 @@
     "domains": {
       "type": "array",
       "items": {
-        "enum": ["visual", "motion", "information", "interaction", "creativity", "templates"]
+        "enum": ["visual", "motion", "information", "interaction", "creativity", "templates", "aesthetics"]
       },
       "uniqueItems": true
     },

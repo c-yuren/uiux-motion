@@ -1,10 +1,10 @@
 # Architecture decision
 
-Use one installable skill (uiux-design), six specialized modules and one common operations layer. Preserve the repository URL and Git history. A single entry avoids inconsistent triggers and two independent design systems. Progressive disclosure prevents loading irrelevant context. The old directory is a compatibility copy; the canonical motion implementation is bundled in the new skill, so no external path is needed.
+Use one installable skill (uiux-design), seven specialized modules and one common operations layer. Preserve the repository URL and Git history. A single entry avoids inconsistent triggers and two independent design systems. Progressive disclosure prevents loading irrelevant context. The old directory is a compatibility copy; the canonical motion implementation is bundled in the new skill, so no external path is needed.
 
 ## Ownership
 
-Visual owns composition, appearance, typography, material and ambient/display effects. Information owns semantic representation, chart/diagram encoding, icon and data meaning. Motion owns change over time, orchestration, timing and continuity. Interaction owns user intent, affordances, states, input, focus and feedback. Creativity compares alternatives and explores original solutions; Templates supplies optional patterns and assets. These overlap intentionally; determine lead by user goal and share one entity/context registry.
+Visual owns composition, appearance, typography, material and ambient/display effects. Information owns semantic representation, chart/diagram encoding, icon and data meaning. Motion owns change over time, orchestration, timing and continuity. Interaction owns user intent, affordances, states, input, focus and feedback. Creativity develops original alternatives. [Aesthetics](../uiux-design/modules/aesthetics/guide.md) judges visual character and fit, with evidence recorded under the existing visual check. Templates supplies optional patterns and assets. These overlap intentionally; determine lead by user goal and share one entity/context registry.
 
 ## Data
 

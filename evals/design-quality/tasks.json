@@ -49,6 +49,14 @@
       "prompt": "Build a project list screen for a small team task app (single HTML file). Show it in three states I can switch between with buttons at the top: loading, empty (no projects yet) and a list of 8 projects with status and due date.",
       "widths": [375, 1280],
       "focus": ["States", "Fit"]
+    },
+    {
+      "id": "template-look-compare",
+      "lang": "en",
+      "start": "empty",
+      "prompt": "Our booking confirmation screen for a small dental clinic looks like every other SaaS template. Build it as a single HTML file with two versions, A and B, switchable with buttons at the top. Version A keeps the current generic look: centred card, blue primary button, grey secondary text and an icon on every row. Version B is your own direction for patients aged 40 to 70 who read it on a phone. In your reply, compare the two: what in A reads as a template, what B changes and why, and one thing you would still change in B. Use made-up but plausible details.",
+      "widths": [375, 1280],
+      "focus": ["Fit", "Restraint"]
     }
   ]
 }

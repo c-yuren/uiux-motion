@@ -2,7 +2,7 @@
 
 [English](README.md) | 繁體中文
 
-單一 Agent Skill，涵蓋視覺、資訊、動態與互動設計、創意探索、模板，以及系統化的 UI/UX 精進。一個 Skill、六個專業模組，按需載入。
+單一 Agent Skill，涵蓋視覺、資訊、動態與互動設計、創意探索、美感判斷、模板，以及系統化的 UI/UX 精進。一個 Skill、七個專業模組，按需載入。
 
 **本倉庫沿用原名 uiux-motion。** 可安裝的正式 Skill 是 [`uiux-design/`](uiux-design/SKILL.md)。早期的動態工具保留在 `uiux-motion/`，僅是相容用的轉接層，不是第二個 Skill。
 
@@ -14,6 +14,7 @@ Clone 或 pull 本倉庫，把 **`uiux-design/`**（含 `SKILL.md` 的目錄）�
 
 ## 使用範例
 
+- 用[美感模組（Aesthetics）](uiux-design/modules/aesthetics/guide.md)比較這兩版，哪一版更符合品牌氣質？請指出哪裡像套版、哪些細節值得保留，只提供建議。
 - 使用 uiux-design 重新設計這個儀表板的視覺呈現。
 - 使用 uiux-design 的 motion 模式，精進所有現有的互動動畫。
 - 使用 uiux-design 稽核整個應用程式，包括缺少的回饋與視覺機會。
