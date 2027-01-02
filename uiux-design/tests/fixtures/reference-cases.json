@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "note": "Reproducible cases for the reference criteria. Each case names the guides an agent should open, phrases those guides must keep, a counter-example and an observable acceptance. Prompts are original.",
+  "cases": [
+    {
+      "id": "dashboard-too-template",
+      "refs": ["R1", "R5"],
+      "prompt": "Our returns dashboard looks like every SaaS template: six equal gradient cards and a promo banner. Rework it.",
+      "route": { "intent": "redesign", "scope": "feature", "domains": ["information", "visual", "aesthetics"] },
+      "guides": ["modules/information/dashboard-redesign.md", "modules/aesthetics/criteria.md"],
+      "must": ["one primary action", "one gap per level", "keep what comparison needs", "stable frame and staged entry"],
+      "counterExample": "A five-number weekly summary where no figure dominates keeps an equal-weight row.",
+      "acceptance": "One primary action per decision region, uniform sibling gaps, one filtered count, Refund reachable, daily bars start at zero and retain units and baseline."
+    },
+    {
+      "id": "sidebar-choice",
+      "refs": ["R7"],
+      "prompt": "Nine destinations on phones, a daily-use console on desktop, or four flat pages with wide tables: which navigation?",
+      "route": { "intent": "create", "scope": "feature", "domains": ["interaction"] },
+      "guides": ["modules/interaction/navigation-patterns.md"],
+      "must": ["top bar", "no hover-only access", "focus after closing", "selected state", "fast switching"],
+      "counterExample": "Reveal for a daily-use admin hides context on every switch.",
+      "acceptance": "Phone exposes all nine via overlay or three plus More with six and focus return; console keeps a persistent rail; touch reaches every child."
+    },
+    {
+      "id": "unknown-progress",
+      "refs": ["R3"],
+      "prompt": "Add a loading indicator to an import whose duration the server cannot predict.",
+      "route": { "intent": "extend", "scope": "local", "domains": ["motion", "interaction"] },
+      "guides": ["modules/motion/references/loading.md"],
+      "must": ["never shows a number", "determinate", "timeout", "empty state", "partial"],
+      "counterExample": "A tide or hourglass loop implies a known end and is wrong for an unknown wait.",
+      "acceptance": "A mocked source at 0, 37 and 100 percent shows exactly those values; unknown waits show no number."
+    },
+    {
+      "id": "reduced-motion-feedback",
+      "refs": ["R4", "R8"],
+      "prompt": "The switch squashes, the button pulls toward the pointer and the heart fills like liquid. What happens with reduced motion?",
+      "route": { "intent": "refine", "scope": "feature", "domains": ["motion", "interaction"] },
+      "guides": ["modules/interaction/feedback-patterns.md"],
+      "must": ["meaningful and optional effects", "reduced motion", "no squash", "turned off without losing information"],
+      "counterExample": "A magnetic pull on a destructive Delete button.",
+      "acceptance": "With the preference on, outcomes match and no squash, tilt, magnet or sweep plays."
+    },
+    {
+      "id": "spacing-only-fix",
+      "refs": [],
+      "prompt": "Only change the spacing between the card title and its body. Nothing else.",
+      "route": { "intent": "adjust", "scope": "local", "domains": [] },
+      "guides": ["workflows/existing/adjust.md"],
+      "must": ["stays local"],
+      "negative": true,
+      "counterExample": "Loading dashboard-redesign or recoloring neighbors for a one-gap fix.",
+      "acceptance": "Diff touches only the named spacing; no reference guide is opened."
+    },
+    {
+      "id": "hold-delete-early-release",
+      "refs": ["R4", "R8"],
+      "prompt": "Make Delete a hold-to-confirm button.",
+      "route": { "intent": "extend", "scope": "feature", "domains": ["interaction", "motion"] },
+      "guides": ["modules/interaction/feedback-patterns.md"],
+      "must": ["interruption never acts", "equivalent without holding", "blur", "pointer cancel", "once"],
+      "counterExample": "A hold that is the only way to delete, unreachable by keyboard.",
+      "acceptance": "An early release, blur or cancellation followed by click and a late timer deletes zero. A completed hold or separate dialog confirmation commits once. Cancel returns focus."
+    },
+    {
+      "id": "upload-partial-failure",
+      "refs": ["R4", "R3"],
+      "prompt": "Three files are dropped; one fails. What does the user see?",
+      "route": { "intent": "extend", "scope": "feature", "domains": ["interaction", "motion"] },
+      "guides": ["modules/interaction/feedback-patterns.md", "modules/motion/references/loading.md"],
+      "must": ["2 of 3", "retry resends one", "some items failed", "click-to-browse"],
+      "counterExample": "A single Done banner over a partial failure.",
+      "acceptance": "Summary says 2 of 3 with the reason; retry resends only the failed file."
+    },
+    {
+      "id": "light-dark-palette",
+      "refs": ["R2"],
+      "prompt": "Give this layout a light and a dark theme with one accent. Is 60/30/10 required?",
+      "route": { "intent": "refine", "scope": "feature", "domains": ["visual"] },
+      "guides": ["modules/visual/color-roles.md"],
+      "must": ["heuristic", "layout equal", "not color alone", "semantic"],
+      "counterExample": "Dark mode made by inverting every light value.",
+      "acceptance": "Light and dark screenshots overlay with no element moved; contrast measured per theme."
+    },
+    {
+      "id": "popover-edge-narrow",
+      "refs": ["R6"],
+      "prompt": "The menu clips at the bottom edge and breaks with a long translated label on a narrow window.",
+      "route": { "intent": "repair", "scope": "local", "domains": ["visual", "interaction"] },
+      "guides": ["modules/visual/surfaces.md"],
+      "must": ["flip", "longest label", "focus returns", "fallbacks", "bottom sheet"],
+      "counterExample": "Relying on anchor positioning with no fallback for unsupported browsers.",
+      "acceptance": "Menu fully visible at all four edges and at a narrow width; focus returns to the trigger."
+    },
+    {
+      "id": "slider-fill-sync",
+      "refs": ["R6"],
+      "prompt": "The slider fill lags the thumb and the number shows a different value after keyboard input.",
+      "route": { "intent": "repair", "scope": "local", "domains": ["interaction", "visual"] },
+      "guides": ["modules/visual/surfaces.md"],
+      "must": ["source of truth", "arrow keys", "programmatic"],
+      "counterExample": "A second copy of the value kept for the fill.",
+      "acceptance": "Thumb, fill and readout agree at min, max and after a programmatic change."
+    },
+    {
+      "id": "read-only-critique",
+      "refs": [],
+      "prompt": "Which of these two dashboards feels more generic? Opinion only, do not edit.",
+      "route": { "intent": "audit", "scope": "feature", "domains": ["aesthetics"] },
+      "guides": ["modules/aesthetics/guide.md", "workflows/shared/audit.md"],
+      "must": ["critique only", "read-only"],
+      "negative": true,
+      "counterExample": "Editing files or failing a design because a color split was not 60/30/10.",
+      "acceptance": "No file changes; findings cite what was seen and mark unseen views as hypotheses."
+    }
+  ]
+}

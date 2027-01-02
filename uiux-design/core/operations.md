@@ -2,7 +2,7 @@
 
 ## Design system
 
-Inherit existing tokens first. Core accessibility/function constraints and explicit user locks outrank local overrides; then state/component/page/project/user/skill defaults. Visual tokens: typography, spacing, grid, geometry, semantic colors, contrast, border, material, elevation, icon and data roles. Motion tokens: duration, easing, physics, distance, choreography, reduced-motion alternatives. Use semantic tokens and deliberate exceptions, no needless abstraction. Preserve existing project theme.
+Inherit existing tokens first. Core accessibility/function constraints and explicit user locks outrank local overrides; then state/component/page/project/user/skill defaults. Visual tokens: typography, spacing, grid, geometry, semantic colors, contrast, border, material, elevation, icon and data roles. Motion tokens: duration, easing, physics, distance, choreography, reduced-motion alternatives. Use semantic tokens and deliberate exceptions, no needless abstraction. Preserve the project theme unless a scoped redesign authorizes changing it.
 
 ## Task persistence
 
@@ -10,7 +10,7 @@ Use .uiux/registry.json, design-system.json, config.json and task-state.json; un
 
 ## Permission
 
-Low: spacing, local timing, minor presentation changes preserving identity. Medium: local layout, visual encoding or behavior changes with rationale. High: brand, major information structure or core workflow; confirm first, and when no one can confirm, deliver isolated proposals instead of overwriting existing files. Do not bypass explicit manual review. Only revert your own changes; never destructive reset or overwrite other agents.
+Use [activation](activation.md#authority-and-impact) for permission, impact and review. Revert only your own changes. Preserve other contributors' work.
 
 ## Knowledge
 

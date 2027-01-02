@@ -1,0 +1,155 @@
+[
+  {
+    "id": "public",
+    "query": "做一頁課程報名表",
+    "evidence": "公開課程網站，手機選場次後才能查剩餘名額。",
+    "should_trigger": true,
+    "product": "commerce",
+    "platform": "mobile",
+    "intent": "create",
+    "decision": "先選日期並顯示名額，額滿可換場次且保留輸入，避免白填。"
+  },
+  {
+    "id": "staff",
+    "query": "做一頁課程報名表",
+    "evidence": "同一所學校的內勤桌面工具，櫃檯用鍵盤連續代填。",
+    "should_trigger": true,
+    "product": "tool",
+    "platform": "desktop",
+    "intent": "create",
+    "decision": "保留場次並以鍵盤連續輸入名冊，減少重查，避免套用公開網站版面。"
+  },
+  {
+    "id": "detail",
+    "query": "新增課程介紹頁",
+    "evidence": "同一公開課程網站，手機訪客要比較課程。",
+    "should_trigger": true,
+    "product": "commerce",
+    "platform": "mobile",
+    "intent": "extend",
+    "decision": "先讓訪客比較學習成果與時間再報名，不直接展開表單。"
+  },
+  {
+    "id": "orders",
+    "query": "新增訂單明細",
+    "evidence": "商店網頁無截圖，現有清單元件有出貨狀態和逐筆重試。",
+    "should_trigger": true,
+    "product": "commerce",
+    "platform": "web",
+    "intent": "extend",
+    "decision": "沿用狀態用語，失敗項目旁提供重試以免誤操作其他訂單。"
+  },
+  {
+    "id": "refine",
+    "query": "讓這個頁面更好用",
+    "evidence": "桌面借書台的元件把逾期提示放在表格下方，館員要逐列處理。",
+    "should_trigger": true,
+    "product": "tool",
+    "platform": "desktop",
+    "intent": "refine",
+    "decision": "保留表格與現有樣式，將逾期提示與對應書目放在一起，減少來回查找。"
+  },
+  {
+    "id": "redesign",
+    "query": "重新設計借書台，原來卡片樣式可以換掉，保留續借和鍵盤操作。",
+    "evidence": "桌面館員需依到期日快速處理多筆借閱。",
+    "should_trigger": true,
+    "product": "tool",
+    "platform": "desktop",
+    "intent": "redesign",
+    "impact": "high",
+    "domains": ["information", "interaction", "visual", "aesthetics"],
+    "decision": "以按日期排列的清單取代卡片以便比對，保留續借及鍵盤焦點，重大變動待確認。"
+  },
+  {
+    "id": "unknown",
+    "query": "幫我規劃失物招領頁",
+    "evidence": "只有文字需求，沒有畫面、元件或平台線索。",
+    "authorization": "unspecified",
+    "should_trigger": true,
+    "product": null,
+    "platform": null,
+    "intent": "create",
+    "decision": "先以辨識物品為假設，建議品項與拾獲時間並列供查找，品牌與平台保留未知。"
+  },
+  {
+    "id": "gap",
+    "query": "只改標題和內文的間距，別動其他地方。",
+    "evidence": "既有文章網頁使用間距變數。",
+    "should_trigger": true,
+    "product": "content",
+    "platform": "web",
+    "intent": "adjust",
+    "scope": "local",
+    "domains": ["visual"],
+    "decision": "沿用一個間距變數，只檢查指定間距與長標題折行，不改顏色或架構。"
+  },
+  {
+    "id": "readonly",
+    "query": "哪個版本比較好找續借按鈕？只說明，別改檔。",
+    "evidence": "借書台有兩個桌面版本，甲每列有文字按鈕，乙需打開選單。",
+    "authorization": "read-only",
+    "should_trigger": true,
+    "product": "tool",
+    "platform": "desktop",
+    "intent": "audit",
+    "decision": "甲較易發現，乙保留空間，鍵盤順序未觀察，僅回報。"
+  },
+  {
+    "id": "backend",
+    "query": "只調整訂單明細的資料庫索引，畫面不變。",
+    "evidence": "慢查詢紀錄顯示訂單編號欄位缺少索引，回傳欄位不變。",
+    "relevance": "none",
+    "should_trigger": false,
+    "product": null,
+    "platform": null,
+    "intent": null,
+    "decision": "沒有介面影響，略過。"
+  },
+  {
+    "id": "off",
+    "query": "只按我附的規格新增表單，這次停用所有設計輔助。",
+    "evidence": "附件列出表單欄位、順序和驗證文案。",
+    "request": "off",
+    "should_trigger": false,
+    "product": null,
+    "platform": null,
+    "intent": null,
+    "decision": "即使有介面需求仍尊重停用。"
+  },
+  {
+    "id": "event-signup",
+    "query": "幫我加一個報名頁",
+    "evidence": "活動官網沿用既有品牌樣式。多數訪客用手機從活動介紹進入，需要知道日期、地點、場次和名額，名額可能在送出前變動。",
+    "should_trigger": true,
+    "product": "presentation",
+    "platform": "mobile",
+    "inputs": ["touch"],
+    "intent": "extend",
+    "domains": ["information", "interaction", "visual"],
+    "decision": "把日期、地點與可報場次放在個資前，主行動清楚可見。額滿時可改選並保留已填資料，以手機試一次額滿再報名。"
+  },
+  {
+    "id": "internal-signup",
+    "query": "幫我加一個報名頁",
+    "evidence": "內部系統的桌面作業台，櫃檯用鍵盤連續登記多人。現有名冊和表單有共用樣式，可能遇到重複名單或儲存失敗。",
+    "should_trigger": true,
+    "product": "tool",
+    "platform": "desktop",
+    "inputs": ["keyboard"],
+    "intent": "extend",
+    "domains": ["interaction"],
+    "decision": "沿用內部表單樣式，保留場次供連續登記。重複或儲存失敗時保留欄位，聚焦出錯處並能重試，測試鍵盤連填兩筆。"
+  },
+  {
+    "id": "signup-job",
+    "query": "只把活動報名資料的夜間匯整排程改到凌晨兩點，前台與通知照舊。",
+    "evidence": "背景工作只寫入既有彙總表，輸出欄位與使用者流程均不變。",
+    "relevance": "none",
+    "should_trigger": false,
+    "product": null,
+    "platform": null,
+    "intent": null,
+    "decision": "只改排程並驗證執行時區，不進行介面設計。"
+  }
+]

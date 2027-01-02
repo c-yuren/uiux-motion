@@ -1,5 +1,7 @@
 # Audit only
 
-Read core/audit.md and quality.md. Start with `node <this skill>/scripts/uiux.mjs check` for a prioritised static list, then look at the real render, states and interactions yourself: the scan cannot see them and does not prove coverage. Discover scope, baseline, relevant dimensions and interactions. Record findings, coverage limitations and proposals. Do not modify product code. Registry/evidence may be written if within requested scope; no automatic production.
+Read [audit gates](../../core/audit.md) and [quality](../../core/quality.md) for the relevant scope. For a broad audit, `node <this skill>/scripts/uiux.mjs check` gives a prioritised static list. Inspect actual renders, states and interactions when available. Record findings and coverage limits. Write a registry or evidence files only when authorized. Keep feedback-only and no-write requests in the response.
 
-Report for a person, not a log: group findings as fix first / worth fixing / nice to have, numbered; for each give where it is, why it matters to someone using the product, and the suggested fix and its size. Say what is protected or intentional, what you could not check, and end by asking which numbers they want fixed.
+For a broad audit, group findings by priority. Give the location, user impact, suggested change and size. A focused comparison can give the observed difference, trade-off and a check for anything you could not observe.
+
+Use [design criteria](../../modules/aesthetics/criteria.md) (focus, feedback, cut, check) as questions only. Findings stay read-only and cite what you saw; do not turn a heuristic such as a color split into a failure.

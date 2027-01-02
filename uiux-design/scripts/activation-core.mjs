@@ -114,14 +114,8 @@ export function planActivation(input, settings) {
       ? []
       : level === 1
         ? ["SKILL.md"]
-        : [
-            "SKILL.md",
-            "core/routing.md",
-            "profiles/context-selection.md",
-            ...domains.map((x) => "modules/" + x + "/guide.md"),
-          ];
+        : ["SKILL.md", "core/activation.md", ...domains.map((x) => "modules/" + x + "/guide.md")];
   if (level === 4) load.push("core/audit.md");
-  if (level >= 2) load.push("core/quality.md", "core/operations.md");
   return {
     level,
     label: names[level],
@@ -132,6 +126,6 @@ export function planActivation(input, settings) {
     requiredPaths: [...new Set(load)],
     reuseActiveSession: level > 0 && input.alreadyActive === true,
     warnings,
-    note: "Advisory only; host decides invocation and context, no write authorization. For L2–L4 use context routing to load relevant profiles/workflows.",
+    note: "Advisory only. The host decides invocation and authority. For L2–L4 use context routing and confirm the existing target before implementing an adjustment or repair.",
   };
 }

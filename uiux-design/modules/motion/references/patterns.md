@@ -12,7 +12,7 @@
 | FLIP list            | Reorder or filter              | Stable keys, first/last bounds, transform inversion; preserve scroll and focus                               |
 | Drag / swipe         | Direct manipulation            | Pointer capture, local coordinate mapping, preview, settle spring; cancel and keyboard alternative           |
 | Resize               | Direct manipulation            | Track actual pointer, avoid expensive sync layout; min/max, release and cancel                               |
-| Progress             | Long-running task              | Honest determinate vs indeterminate state; no fabricated progress; reduced-motion static label               |
+| Progress             | Long-running task              | Honest determinate vs indeterminate state; no fabricated progress; reduced-motion static label; see [loading](loading.md) |
 | Skeleton             | Loading                        | Match final layout; don't loop unnecessarily; avoid flashing and layout shift                                |
 | Error / success      | Outcome                        | Text and icon plus restrained emphasis; rollback, retry, screen reader status                                |
 | Data change          | Values and charts              | Retarget from current value; don't delay actual accessible value or distort scale                            |
@@ -26,3 +26,5 @@ Logical open toggles immediately. A CSS transform transition retargets from curr
 ## Example: async save
 
 Idle → pending → success/error; stale responses ignored via request ID. Show immediate pending state; avoid fake completion, repeated requests or indefinite decorative motion. Error retains input and provides retry. Success announces status without stealing focus. Test offline, late result, cancel and rapid changes.
+
+For operation-level feedback (hold to confirm, upload, favorite, search, menu) and for separating meaningful motion from optional effects see [feedback patterns](../../interaction/feedback-patterns.md). For route changes with a stable frame see [dashboard redesign](../../information/dashboard-redesign.md#stable-frame-and-staged-entry).

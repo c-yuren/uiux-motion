@@ -6,6 +6,7 @@ const defaults = resolvePreferences(),
 test("levels scale by relevance and scope", () => {
   assert.equal(plan({ relevance: "none" }).level, 0);
   assert.equal(plan({ relevance: "indirect" }).level, 1);
+  assert.deepEqual(plan({ relevance: "unknown" }).readPlan, ["SKILL.md"]);
   for (const [scope, level] of [
     ["local", 2],
     ["feature", 3],
@@ -37,7 +38,9 @@ test("field-level precedence and isolation", () => {
 test("narrow loading, duplicate reuse and invalid inputs", () => {
   const a = plan({ relevance: "direct", domains: ["motion"], alreadyActive: true });
   assert.ok(a.reuseActiveSession);
-  assert.ok(!a.readPlan.includes("modules/visual/guide.md"));
+  assert.deepEqual(a.readPlan, ["SKILL.md", "core/activation.md", "modules/motion/guide.md"]);
+  assert.match(a.note, /use context routing and confirm the existing target/);
+  assert.ok(plan({ relevance: "direct", scope: "product" }).readPlan.includes("core/audit.md"));
   const reused = plan({ relevance: "direct", domains: ["motion"], loadedPaths: [a.readPlan[0]] });
   assert.deepEqual(reused.requiredPaths, a.readPlan);
   assert.deepEqual(reused.readPlan, a.readPlan.slice(1));

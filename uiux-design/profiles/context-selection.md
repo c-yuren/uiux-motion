@@ -1,23 +1,29 @@
 # Product context selection
 
-Use evidence: explicit user request > current task scope > existing design/manifest/routes > observed UI > conventions. Do not infer brand, devices, platform implementation or permissions without evidence. Keep unknown fields unknown, and mark assumptions if useful. Select one primary product and optional secondary roles; select all relevant platforms. Examples: desktop CAD = tool+desktop; mobile banking = tool/commerce+mobile; web IDE = tool+web; product launch page = presentation+web; static generated blog = content+web; quota icon = artifact or dashboard element depending on scope. A single page can combine tool and presentation regions; choose per region when appropriate.
+Use the user's goal and constraints first, then evidence from the relevant project and current behavior. A single product may combine a presentation area and a task-oriented form. Select the primary role for the part people are using. Secondary roles provide constraints.
 
-## Select a specialist by intent
+1. Identify the project and page purpose. Find what the person needs to learn or do first. Look at what they need before acting and how they recover if the action fails.
+2. Identify the platform and input from the brief, project or observed use. Web and mobile can both apply. A desktop screen may need keyboard and assistive input. Keep unevidenced fields unknown.
+3. Inspect nearby routes, components, tokens and design notes when there is no render. Follow the relevant patterns for ordinary work. State a specific assumption if needed and mark anything the evidence cannot show, such as actual layout, input behavior or brand. Name an observable check that could confirm the decision.
 
-For a UI request such as “這版太像套版”, “哪一版更符合品牌？” or “this looks cheap”, include [Aesthetics](../modules/aesthetics/guide.md) when selecting domains. Use the meaning of the request in any language. The user need not name a module. Follow the [routing guide](../core/routing.md) for structured contexts.
-
-Use [Visual](../modules/visual/guide.md) for execution and [Creativity](../modules/creativity/guide.md) for developing alternatives. Use Aesthetics to decide which details to keep, what to adjust and how to verify the impression. If the user requests only an opinion, give feedback without editing. If they ask for a small fix and a broader opinion, apply only the fix. Skip aesthetic critique for an unrelated repair.
+| Task and evidence | Design choice and reason | Check |
+| --- | --- | --- |
+| Public course signup on a phone, session choice determines availability | Put date and seats before personal fields to avoid wasted entry. Keep a single column and show inline conflicts | A full session preserves typed details and offers another date |
+| Staff course signup on desktop, operators enroll many people | Keep session context beside a compact keyboard-driven roster to reduce repeated lookup. Return focus to the problem field and keep the entry when saving fails | Tab through two enrollments and retry a failed save without reselecting the session |
+| Same public course site, course detail for undecided readers | Lead with outcomes and schedule, then offer signup once the reader can compare | At narrow width the schedule is readable before committing |
+| Existing order detail, list rows expose delivery status and a retry control | Reuse the status vocabulary and place recovery by the failed shipment so a retry has an unambiguous target | Retrying one shipment leaves other rows intact |
 
 ## Product profiles
 
 - [Tool](products/tool.md) — frequent task completion and precision
-- [Presentation](products/presentation.md) — narrative and brand; static build can still be animated
+- [Presentation](products/presentation.md) — narrative and brand
 - [Dashboard](products/dashboard.md) — data and state monitoring
 - [Content](products/content.md) — reading and discovery
 - [Commerce](products/commerce.md) — honest comparisons and checkout
-- [Artifact](products/artifact.md) — independent graphics/documents/media
+- [Artifact](products/artifact.md) — independent graphics, documents or media
 
 ## Platform profiles
 
 [Desktop](platforms/desktop.md), [Mobile](platforms/mobile.md), [Web](platforms/web.md), [Tablet](platforms/tablet.md), [Print](platforms/print.md).
-Use [usage/input/media](contexts/usage.md) to adapt behavior. Do not combine platform and product into a separate duplicated workflow. Select depth by scope, risk and requested detail. Store structured context for complex tasks in .uiux/tasks/<task-id>/context.json; simple adjustments may remain in the conversation. Use schema and optional context CLI. Project defaults are preferences, not authorizations.
+
+Read [usage, input and media](contexts/usage.md) when those details affect behavior. Use [routing](../core/routing.md) for the workflows and specialist guides. A complex task may record context under `.uiux/tasks/<task-id>/context.json`. Keep evidence for a small task in the response.

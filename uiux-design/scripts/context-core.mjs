@@ -100,7 +100,8 @@ export function route(input) {
   const existingIntent = ["extend", "adjust", "refine", "redesign", "repair", "migrate"].includes(c.intent);
   if (existingIntent && c.existing === "no") throw Error("Existing intent requires an existing subject");
   const explicitWrite = c.authorization === "implementation-requested";
-  const isSmall = c.scope === "local" && ["adjust", "repair"].includes(c.intent) && c.impact === "low";
+  const isFix = ["adjust", "repair"].includes(c.intent);
+  const isSmall = isFix && c.scope === "local" && c.impact === "low";
   let stage = c.stage;
   if (readOnly) {
     if (["produce", "both"].includes(stage))
@@ -109,6 +110,9 @@ export function route(input) {
   } else if (c.intent === "resume") {
     stage = "design";
     warnings.push("Recover previous task and confirm current scope/authority before production");
+  } else if (isFix && c.existing !== "yes") {
+    stage = "design";
+    warnings.push("Inspect the project and confirm the existing target before production");
   } else if (stage === "auto") stage = explicitWrite ? (isSmall ? "produce" : "both") : "design";
   const productionRequested = ["produce", "both"].includes(stage);
   const requiresReview = c.manualReview || c.impact === "high" || c.impact === "unknown";
@@ -126,6 +130,7 @@ export function route(input) {
           ? "deep"
           : "balanced"
       : c.depth;
+  const directFix = isSmall && c.existing === "yes" && stage === "produce" && productionEligible && depth === "quick";
   const domainDefaults = {
     tool: ["visual", "interaction", "motion"],
     presentation: ["visual", "motion", "creativity"],
@@ -140,13 +145,15 @@ export function route(input) {
     domains.push("creativity");
   if (c.scope === "product" && ["audit", "refine"].includes(c.intent) && !c.domains.length)
     domains = [...new Set([...domains, "visual", "information", "interaction", "motion"])];
-  const readPlan = [
-    "core/routing.md",
-    "profiles/context-selection.md",
-    ...c.productTypes.map((x) => "profiles/products/" + x + ".md"),
-    ...c.platforms.map((x) => "profiles/platforms/" + x + ".md"),
-    "profiles/contexts/usage.md",
-  ];
+  const readPlan = ["core/routing.md"];
+  if (!directFix) {
+    readPlan.push(
+      "profiles/context-selection.md",
+      ...c.productTypes.map((x) => "profiles/products/" + x + ".md"),
+      ...c.platforms.map((x) => "profiles/platforms/" + x + ".md"),
+    );
+    if (c.inputs.length || c.usage.length || c.medium !== "unknown") readPlan.push("profiles/contexts/usage.md");
+  }
   if (c.existing === "yes" || existingIntent) readPlan.push("workflows/existing/guide.md");
   if (c.intent === "create") readPlan.push("workflows/creation/guide.md");
   else if (["extend", "adjust", "refine", "redesign", "repair"].includes(c.intent))
@@ -164,7 +171,10 @@ export function route(input) {
       c.stage === "produce");
   if (contractRequired) readPlan.push("workflows/design/contract.md");
   if (["audit", "refine"].includes(c.intent) && c.scope !== "local") readPlan.push("core/audit.md");
-  readPlan.push(...domains.map((x) => "modules/" + x + "/guide.md"), "core/operations.md", "core/quality.md");
+  const guides = directFix ? c.domains : domains;
+  readPlan.push(...guides.map((x) => "modules/" + x + "/guide.md"));
+  if (!directFix) readPlan.push("core/operations.md");
+  readPlan.push("core/quality.md");
   return {
     context: c,
     stage,

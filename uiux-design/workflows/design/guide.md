@@ -1,6 +1,8 @@
 # Design stage
 
-When visual character is part of the brief, use [Aesthetics](../../modules/aesthetics/guide.md) to define the intended impression, identify a detail worth preserving and compare compositions for the same audience and task. Carry the reason for the choice and the main risk into the acceptance criteria.
+When composition or visual character needs a decision, use [Aesthetics](../../modules/aesthetics/guide.md) to define the intended impression, identify a detail worth preserving and compare compositions for the same audience and task. Carry the reason for the choice and the main risk into the acceptance criteria.
 
 Purpose: make decisions and specify behavior, not change production code. Study product/context, current constraints, information and user goals; explore alternatives (importance-based), create sketches/wireframes/HTML/SVG/interactive prototypes in explicitly isolated locations. Do not install dependencies or edit product files merely for a prototype. Inspect actual renders if possible. Define chosen structure, tokens, content, state matrix, interactions, motion, responsive variants, accessibility, asset rights and criteria. A compact design note is enough for simple tasks; significant redesign, separate stages or handoff use contract.md. Record rejected alternatives, unresolved issues and approval requirements. Stop if Design Only; do not turn approval of a mockup into automatic implementation permission. If user asked for editable finished visual asset, create that requested deliverable without changing unrelated production project.
 When the user wants a reviewable specification or a spec-first handoff, produce a [spec sheet](spec-sheet.md): a generated single-file HTML with an embedded JSON contract, stopping at a pending-approval gate.
+
+Apply [design criteria](../../modules/aesthetics/criteria.md) to the decisions the task raises. Record the relevant acceptance checks and fallbacks.

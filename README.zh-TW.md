@@ -16,11 +16,16 @@ Clone 或 pull 本倉庫，把 **`uiux-design/`**（含 `SKILL.md` 的目錄）�
 
 - 用[美感模組（Aesthetics）](uiux-design/modules/aesthetics/guide.md)比較這兩版，哪一版更符合品牌氣質？請指出哪裡像套版、哪些細節值得保留，只提供建議。
 - 使用 uiux-design 重新設計這個儀表板的視覺呈現。
+- 「做一頁課程報名表」「新增訂單明細」「讓這個頁面更好用」都能表達介面需求。
 - 使用 uiux-design 的 motion 模式，精進所有現有的互動動畫。
 - 使用 uiux-design 稽核整個應用程式，包括缺少的回饋與視覺機會。
 - 使用 uiux-design 比較數種原創方案，並在改動程式碼前提供可互動的預覽。
 
-Visual 也涵蓋展示型動畫與動態材質；Motion 偏重操作與狀態。支援逐項的全量或增量審核、智慧模板、設計系統，以及跨 Agent 接續。
+Visual 也涵蓋展示型動畫與動態材質；Motion 偏重操作與狀態。依產品、主要操作、平台和畫面證據選用[設計判準](uiux-design/modules/aesthetics/criteria.md)，每個主題各有一份按需載入的指引：[儀表板改版](uiux-design/modules/information/dashboard-redesign.md)、[色彩分工](uiux-design/modules/visual/color-roles.md)、[表面細節](uiux-design/modules/visual/surfaces.md)、[導覽模式](uiux-design/modules/interaction/navigation-patterns.md)、[操作回饋](uiux-design/modules/interaction/feedback-patterns.md)與[載入與等待](uiux-design/modules/motion/references/loading.md)。這些指引不會擴大單點小修的範圍。支援逐項的全量或增量審核、智慧模板、設計系統，以及跨 Agent 接續。
+
+一般需求無須點名技能。選用後，依專案、頁面目的、主要操作、平台、輸入方式與既有視覺選擇指引。指定範圍的小修直接走局部流程，只要意見的任務維持唯讀。詳見[情境選擇](uiux-design/profiles/context-selection.md)與[路由](uiux-design/core/routing.md)。
+
+主機依它能看見的版本和描述決定是否選用。驗證前請核對主機解析出的檔案和本專案。若主機允許讀取工作區，也可明確指定讀取專案版。選用的 CLI 處理結構化路由。重現方式見[盲測與靜態比較](evals/README.md#ordinary-requests-in-traditional-chinese)。
 
 ## 它如何決定要做什麼
 

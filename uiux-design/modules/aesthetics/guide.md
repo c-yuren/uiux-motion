@@ -38,3 +38,5 @@ Keep the response proportional. For a quick critique, one observation, its effec
 **“Make it feel more luxurious.”** On a ceramics product page, a close crop of the glaze can carry the character. A second gold frame competes with the rim and hides the maker's mark. Retain the original unframed image if it shows both details. Check the crop again on mobile, with the price and purchase action still easy to find.
 
 **“Only fix the button and tell me why the page feels flat.”** With CSS alone, report the requested fix separately. For example, “The headings and row labels use the same weight, which may make groups hard to scan. I haven't seen a render. Compare the headings and the first row at normal size before changing the type scale.” Leave the broader suggestion unapplied.
+
+For specific problems, use the matching [design criteria](criteria.md) to decide what to emphasize, how to respond and what to remove.

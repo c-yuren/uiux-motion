@@ -1,39 +1,31 @@
 # Routing and progressive loading
 
-Read profiles/context-selection.md for classification; use scripts/context.mjs optionally to validate a structured context and output a deterministic read plan. Natural language inference is done by the host agent, not the CLI. Do not ask for every field. Ask only when ambiguity materially affects scope, permissions or deliverable.
+Use [activation](activation.md) for authority and [context selection](../profiles/context-selection.md) for evidence. Choose relevant product, platform, input, intent, stage, domains, depth and scope independently. Ask only when ambiguity would materially affect scope, permission or the deliverable. The optional `context.mjs plan` validates hand-supplied fields and lists files. The host interprets the request and decides what to read.
 
-## Independent dimensions
+## Choose workflows and stages
 
-- Product types: tool, presentation, dashboard, content, commerce, artifact; multiple allowed, with a primary by ordering.
-- Platforms: desktop, mobile, web, tablet, print; multiple allowed. A mobile web app can select web + mobile. Product purpose is independent of technology.
-- Inputs, usage, medium and existing state: actual evidence; unknown is allowed.
-- Intent: create, extend, adjust, refine, redesign, repair, audit, explore, validate, migrate, system, learn, resume.
-- Stage: auto, design, produce, both; do not conflate these with intent. Design means no production writes; Produce means implement specified design, not unconstrained redesign. Audit/explore/validate/learn are read-only for product code regardless of stage. Resume recovers the previous task authority; never auto-write from a stale checkpoint.
-- Domains: visual, motion, information, interaction, creativity, aesthetics, templates; choose by goal. Depth: auto, quick, balanced, deep, extreme. Scope: local, feature, product. Explicit constraints outrank defaults; no mandatory extra stages for trivial work.
+- The quick Produce shortcut is for a specified, explicitly authorized, low-impact local fix of a confirmed existing target (`existing: "yes"`) with no pending review. Use [existing awareness](../workflows/existing/guide.md), then [Adjust](../workflows/existing/adjust.md) or [Repair](../workflows/existing/repair.md), [Produce](../workflows/produce/guide.md) and targeted [quality checks](quality.md). Open a specialist only when a decision calls for it. Keep profile, operations and contract reads for work that needs them.
+- For Adjust or Repair with an unknown or omitted target status, stay in Design and check [context selection](../profiles/context-selection.md) even when Produce or Both was requested. Inspect relevant routes, components and project notes first. Ask only if material ambiguity remains. If evidence confirms the target, route again with `existing: "yes"`. An absent target (`existing: "no"`) blocks these existing-work intents.
+- Use [Extend](../workflows/existing/extend.md) for a new page in an existing product and [Refine](../workflows/existing/refine.md) for ordinary improvements. Inherit visual choices and tokens. An explicit [Redesign](../workflows/existing/redesign.md) can change the composition and style in scope. Preserve required functions, data, constraints and accessibility.
+- Use [Create](../workflows/creation/guide.md) for a new product or standalone artifact. Follow [Audit](../workflows/shared/audit.md) or [Validate](../workflows/shared/validate.md) for review. Use [audit gates](audit.md) and a baseline for broad audit or refinement. Find migration, system, learning, exploration and resume in the [shared workflows](../workflows/shared/).
+- Use [Design](../workflows/design/guide.md) when a choice needs to be made and [Produce](../workflows/produce/guide.md) when implementation is authorized. Significant redesign, separate stages and handoff use a [contract](../workflows/design/contract.md). Consult [operations](operations.md) for project state and coordinated work.
 
-## Resolve
+## Choose specialist guides
 
-When the user asks about style, perceived quality, brand character or a visual trade-off, select [aesthetics](../modules/aesthetics/guide.md) alongside the relevant craft domains. Infer this from language like “這版太像套版” or “哪一版更有質感？” without requiring the module name. Include `aesthetics` explicitly in the structured `domains` array when using the CLI. Preserve the other intended domains. CLI defaults stay unchanged. A small repair alone needs no aesthetic review.
+Use the main action and evidence to select only the guides that change a decision.
 
-Infer from user instruction and actual artifacts/technology. If existing, inherit style, architecture and tokens; identify locks and dirty files. For clear local adjust/repair, Auto may go straight to Produce only if product changes requested; refine/product audit defaults Deep, with registry and baseline. For new design request without implementation authorization, default Design. When the user requests complete implementation, Design + Produce as necessary, not a separate confirmation unless high impact. Do not start over unless Redesign is requested and scoped. Existing create may add a new scoped artifact; prefer Extend when adding to an existing product.
-Read the product/platform profile(s), then relevant intent workflow and stage guides. Mixed contexts: prioritize actual task intent and primary product; secondary profiles supply constraints, never average conflicting requirements blindly. Use explicit user constraints and function/accessibility first. Verify conflicts at target viewports and actual devices.
+| Decision | Guide |
+| --- | --- |
+| What should be seen first, which comparisons matter, or how to organize a chart or dashboard | [Information](../modules/information/guide.md) |
+| Composition, type, color, materials or icon geometry | [Visual](../modules/visual/guide.md), with [CJK](../modules/visual/cjk.md) or [Slides](../modules/visual/slides.md) when relevant |
+| Controls, forms, focus, feedback or error recovery | [Interaction](../modules/interaction/guide.md), with [navigation patterns](../modules/interaction/navigation-patterns.md) if choosing how to move among destinations |
+| Continuity, timing, waiting or interruption | [Motion](../modules/motion/guide.md). Preserve essential feedback without movement or forced waits. |
+| Visual character, perceived fit or which version to keep | [Aesthetics](../modules/aesthetics/guide.md), including when the user only describes how it feels |
+| Distinct new directions | [Creativity](../modules/creativity/guide.md) |
+| Adapting existing patterns and checking licenses | [Templates](../modules/templates/guide.md) |
 
-| Task                         | Lead / additional modules                                |
-| ---------------------------- | -------------------------------------------------------- |
-| redesign icon/compact status | visual + information + creativity                        |
-| chart/dashboard              | information + visual; interaction/motion when applicable |
-| ambient display              | visual + motion + creativity                             |
-| sidebar transition           | motion + interaction; visual if geometry changes         |
-| form/feedback                | interaction + information; motion/visual as needed       |
-| full UI/UX                   | shared audit + relevant specialists                      |
-| document/slide/diagram       | visual + information; media extension                    |
-| compare visual character     | aesthetics + visual, creativity for new alternatives     |
-| template research            | templates + relevant domain + creativity                 |
+Use [design criteria](../modules/aesthetics/criteria.md) to find checks and specific guides by problem. Pass the chosen domains to the optional CLI. Its domain recommendations remain defaults when the caller has supplied none. Prefer existing or native tools. Consult the optional [UI Moments provider](../integrations/providers/ui-moments/guide.md) only when needed, with permission before network access. No MCP or installs are required.
 
 ## Compatibility
 
-Old natural-language modes visual/motion/information/interaction narrow domains; design/preview map to Design; enhance maps to scoped refine; template maps to exploration or production depending on actual request; system/learn/resume preserved. Audit, repair, refine, validate, explore retain their meanings. Do not silently interpret a specialist request as permission to modify production. Use one task owner, one registry and non-overlapping file ownership across agents. Record limitations when tools unavailable.
-
-## Activation integration
-
-Use L0–L4 activation before full routing. L1 may stop after awareness. For L2–L4 apply context profiles, intent, stage and depth; activation never overrides permission or gates. Resolve preferences per project when relevant; load only needed paths.
+Old visual, motion, information and interaction modes narrow the domains. Design and preview map to Design. Enhance maps to scoped Refine. Template maps to exploration or production according to the request. Audit, repair, refine, validate, explore, system, learn and resume retain their meanings. Keep one task owner and registry. Record any references or checks that are unavailable.

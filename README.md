@@ -16,11 +16,16 @@ Recommended: install at user level and rely on relevance-based L0–L4 activatio
 
 - Use [Aesthetics](uiux-design/modules/aesthetics/guide.md) to compare these two versions. Which fits our brand better, what feels generic, and what should we keep? Give feedback only.
 - Use uiux-design to redesign the visual presentation of this dashboard.
+- Build a course signup form. Add order details. Make this page easier to use.
 - Use uiux-design in motion mode to refine all existing interaction animations.
 - Use uiux-design to audit the entire application, including missing feedback and visual opportunities.
 - Use uiux-design to compare several original approaches and show interactive previews before changing code.
 
-Visual also covers presentation animation and ambient materials; Motion focuses on operation and state. The skill supports item-by-item full or incremental audits, smart templates, design systems and cross-agent handoff.
+Visual also covers presentation animation and ambient materials; Motion focuses on operation and state. Use the product, main action, platform and visible evidence to select [design criteria](uiux-design/modules/aesthetics/criteria.md), with one on-demand guide per topic: [dashboard redesign](uiux-design/modules/information/dashboard-redesign.md), [color roles](uiux-design/modules/visual/color-roles.md), [surfaces](uiux-design/modules/visual/surfaces.md), [navigation](uiux-design/modules/interaction/navigation-patterns.md), [feedback](uiux-design/modules/interaction/feedback-patterns.md) and [loading](uiux-design/modules/motion/references/loading.md). They never widen a local fix. The skill supports item-by-item full or incremental audits, smart templates, design systems and cross-agent handoff.
+
+Ordinary requests can express UI intent without naming the skill. After selection, use the project, page goal, main action, platform, input and existing visual patterns to choose guides. A specified local fix takes the short path and a feedback-only request stays read-only. See [context selection](uiux-design/profiles/context-selection.md) and [routing](uiux-design/core/routing.md).
+
+Hosts decide discovery from the copy they can see. Compare its metadata and resolved file with this project before attributing behavior to the project version. An explicit read of the workspace copy is available when the host allows it. The optional CLI checks structured routes. See [blind evaluation and static comparison](evals/README.md#ordinary-requests-in-traditional-chinese).
 
 ## How it decides what to do
 
